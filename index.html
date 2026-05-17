@@ -113,10 +113,10 @@
     </style>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        window.FirebaseAPI = { initializeApp, getAuth, signInAnonymously, onAuthStateChanged, getFirestore, doc, setDoc, onSnapshot, collection, getDoc };
+        window.FirebaseAPI = { initializeApp, getApps, getApp, getAuth, signInAnonymously, onAuthStateChanged, getFirestore, doc, setDoc, onSnapshot, collection, getDoc };
     </script>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col relative">
@@ -678,6 +678,8 @@
                 document.getElementById('multiplayer-controls').classList.add('hidden');
                 
                 try {
+                    if (!window.FirebaseAPI) throw new Error("Sistem sedang memuat, silakan klik lagi.");
+
                     // CONFIG FIREBASE MILIK ANDA
                     const config = {
                         apiKey: "AIzaSyCDBSModt6wkQ8uoipBWmGVTBxF091EexA",
@@ -688,7 +690,13 @@
                         appId: "1:667974780002:web:161a4c4e7680e2d3cab19b"
                     };
 
-                    FirebaseManager.app = window.FirebaseAPI.initializeApp(config); 
+                    // FIX: Mencegah error "Duplicate App" jika Firebase ter-load dua kali
+                    if (!window.FirebaseAPI.getApps().length) {
+                        FirebaseManager.app = window.FirebaseAPI.initializeApp(config); 
+                    } else {
+                        FirebaseManager.app = window.FirebaseAPI.getApp();
+                    }
+                    
                     FirebaseManager.auth = window.FirebaseAPI.getAuth(FirebaseManager.app); 
                     FirebaseManager.db = window.FirebaseAPI.getFirestore(FirebaseManager.app);
                     
@@ -703,7 +711,8 @@
                     });
                 } catch (error) { 
                     console.error("Firebase Error:", error);
-                    GameUI.showToast("Gagal terhubung ke Server Multiplayer."); 
+                    // Menampilkan penyebab error asli di layar
+                    GameUI.showToast("Gagal: " + (error.code || error.message)); 
                     GameUI.showMainMenu(); 
                 }
             },
