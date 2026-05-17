@@ -3,49 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gapleh Modern</title>
+    <title>Gapleh Virtual</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #0f172a; 
+            background-color: #0a1128; /* Navy Blue */
             touch-action: manipulation;
             overscroll-behavior: none;
+            color: #e2e8f0;
         }
 
-        /* Desain Meja */
+        /* Desain Meja - Luxury Jakarta Night */
         .table-container { perspective: 1000px; overflow: hidden; }
         .domino-table {
-            background: radial-gradient(circle, #1b4d2c 0%, #061c0e 100%);
-            box-shadow: inset 0 0 60px rgba(0,0,0,0.8), 0 20px 40px rgba(0,0,0,0.5);
-            border: 8px solid #4a3018;
-            border-radius: 2.5rem;
+            background: radial-gradient(ellipse at center, #013a20 0%, #0d3319 70%, #061a0a 100%);
+            background-image: 
+                radial-gradient(ellipse at center, #013a20 0%, #0d3319 70%, #061a0a 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px);
+            box-shadow: inset 0 0 80px rgba(0,0,0,0.9), 0 20px 50px rgba(0,0,0,0.7);
+            border: 12px solid #2a1608;
+            border-radius: 3rem;
             transform: rotateX(5deg);
             transform-style: preserve-3d;
+            position: relative;
+        }
+        .domino-table::before {
+            content: '';
+            position: absolute;
+            inset: -12px;
+            border-radius: 3rem;
+            border: 4px solid #d4af37; /* Gold accent */
+            pointer-events: none;
         }
 
         /* -------------------------------------- */
         /* UKURAN KARTU                           */
         /* -------------------------------------- */
         .domino-tile {
-            width: 36px; height: 72px;
+            width: 40px; height: 80px; /* Diperbesar agar mudah ditekan */
             background: linear-gradient(135deg, #ffffff 0%, #e5e5e5 100%);
-            border-radius: 6px;
-            box-shadow: 2px 4px 8px rgba(0,0,0,0.4), inset 0 0 2px rgba(255,255,255,0.8);
+            border-radius: 8px;
+            box-shadow: 2px 4px 6px rgba(0,0,0,0.5), 4px 8px 16px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.9);
             display: flex; flex-direction: column; justify-content: space-between;
-            padding: 3px; position: relative; transition: all 0.2s ease;
+            padding: 4px; position: relative; transition: all 0.2s ease;
             user-select: none; border: 1px solid #a3a3a3; flex-shrink: 0;
+            cursor: default;
         }
-        .domino-tile.horizontal { width: 72px; height: 36px; flex-direction: row; }
-        .bot-tile { width: 24px !important; height: 48px !important; border-radius: 4px; padding: 2px; border-width: 1px; }
+        .domino-tile.horizontal { width: 80px; height: 40px; flex-direction: row; }
+        .bot-tile { width: 28px !important; height: 56px !important; border-radius: 6px; padding: 3px; border-width: 1px; }
 
         @media (max-width: 640px) {
-            .domino-table { border-width: 6px; border-radius: 2rem; }
-            /* Memperbesar sedikit kartu User di mobile agar mudah ditekan */
-            .domino-tile { width: 34px; height: 68px; padding: 2px; border-radius: 5px; }
-            .domino-tile.horizontal { width: 68px; height: 34px; }
-            .bot-tile { width: 20px !important; height: 40px !important; }
+            .domino-table { border-width: 8px; border-radius: 2rem; }
+            .domino-table::before { inset: -8px; border-radius: 2rem; border-width: 2px; }
+            .domino-tile { width: 40px; height: 80px; padding: 4px; border-radius: 6px; }
+            .domino-tile.horizontal { width: 80px; height: 40px; }
+            .bot-tile { width: 24px !important; height: 48px !important; }
         }
 
         .domino-divider { height: 2px; background-color: #262626; width: 85%; margin: 0 auto; border-radius: 1px; }
@@ -53,8 +68,8 @@
 
         /* Grid Titik (Pip) */
         .domino-half { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2px; padding: 2px; align-items: center; justify-items: center; }
-        .pip { width: 7px; height: 7px; background-color: #171717; border-radius: 50%; box-shadow: inset -1px -1px 2px rgba(255,255,255,0.4); }
-        @media (max-width: 640px) { .pip { width: 5px; height: 5px; } }
+        .pip { width: 8px; height: 8px; background-color: #171717; border-radius: 50%; box-shadow: inset -1px -1px 2px rgba(255,255,255,0.4); }
+        @media (max-width: 640px) { .pip { width: 6px; height: 6px; } }
         .pip-center { grid-column: 2; grid-row: 2; }
         .pip-top-left { grid-column: 1; grid-row: 1; }
         .pip-top-right { grid-column: 3; grid-row: 1; }
@@ -64,7 +79,7 @@
         .pip-bottom-right { grid-column: 3; grid-row: 3; }
 
         /* -------------------------------------- */
-        /* ANIMASI PEMBAGIAN & LOG INFO           */
+        /* ANIMASI & EFEK                         */
         /* -------------------------------------- */
         @keyframes deal-card-anim {
             0% { opacity: 0; transform: translateY(-80px) scale(0.2) rotate(180deg); }
@@ -72,21 +87,41 @@
         }
         .deal-anim { animation: deal-card-anim 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards; }
         
-        @keyframes pop-text { 0% { transform: scale(1); } 50% { transform: scale(1.1); color: #facc15; } 100% { transform: scale(1); } }
+        @keyframes pop-text { 0% { transform: scale(1); } 50% { transform: scale(1.1); color: #d4af37; } 100% { transform: scale(1); } }
         .text-pop { animation: pop-text 0.4s ease-out; }
 
         @keyframes soft-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; transform: scale(1.05); } }
         .thinking-text { animation: soft-pulse 1.5s infinite ease-in-out; }
 
+        /* Floating PASS Text */
+        @keyframes pass-float {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
+        }
+        .pass-anim {
+            position: absolute; color: #ef4444; font-weight: bold; font-size: 1.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8); z-index: 100;
+            animation: pass-float 1s ease-out forwards; pointer-events: none;
+        }
+
+        /* Confetti for Victory */
+        .confetti {
+            position: fixed; width: 8px; height: 16px; top: -20px; z-index: 200;
+            animation: fall 3s linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
         /* -------------------------------------- */
-        /* SUSUNAN KARTU OVERLAP                  */
+        /* SUSUNAN KARTU & HIGHLIGHT              */
         /* -------------------------------------- */
         .hand-container { display: flex; transition: all 0.3s ease; }
         
-        /* FIX BUG UI KLIK MOBILE: Jarak kartu bawah direnggangkan */
         .hand-bottom { flex-direction: row; justify-content: center; }
-        .hand-bottom .domino-tile { margin-right: -4px; } /* Tadinya -10px, dibuat lebih longgar */
-        .hand-bottom:hover .domino-tile, .hand-bottom:active .domino-tile { margin-right: 4px; z-index: 50; }
+        .hand-bottom .domino-tile { margin-right: 2px; } 
+        .hand-bottom:hover .domino-tile, .hand-bottom:active .domino-tile { margin-right: 8px; z-index: 50; }
         .hand-bottom .domino-tile:last-child { margin-right: 0 !important; }
 
         .hand-top { flex-direction: row; justify-content: center; }
@@ -99,20 +134,97 @@
         .hand-left .domino-tile:last-child, .hand-right .domino-tile:last-child { margin-bottom: 0; }
 
         .playable { border: 2px solid #4ade80; box-shadow: 0 0 12px rgba(74, 222, 128, 0.8); cursor: pointer; transform: translateY(-10px); z-index: 60 !important; }
-        .playable:hover, .playable:active { transform: translateY(-15px) scale(1.1); box-shadow: 0 0 20px #4ade80; }
+        .playable:hover, .playable:active { transform: translateY(-15px) scale(1.1) perspective(300px) rotateY(5deg); box-shadow: 0 0 20px #4ade80; }
         .unplayable { opacity: 0.6; cursor: not-allowed; filter: brightness(0.6); }
-        .hidden-tile { background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%); border: 1px solid #94a3b8; background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.1) 4px, rgba(255,255,255,0.1) 8px); }
+        
+        .hidden-tile { 
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%); 
+            border: 1px solid #d4af37; 
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(212,175,55,0.1) 4px, rgba(212,175,55,0.1) 8px); 
+        }
 
+        .last-played-tile {
+            box-shadow: 0 0 15px 4px rgba(212, 175, 55, 0.9);
+            border: 2px solid #d4af37;
+        }
+
+        /* Scale Pop Animation (Banting Kartu) */
+        @keyframes scale-pop {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.35); filter: brightness(1.2); }
+            100% { transform: scale(1); }
+        }
+        .scale-pop-anim {
+            animation: scale-pop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Floating Animation for Action Log */
+        @keyframes float-action {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, -4px); }
+        }
+        .animate-float {
+            animation: float-action 3s infinite ease-in-out;
+        }
+
+        /* -------------------------------------- */
+        /* UI ELEMEN TAMBAHAN                     */
+        /* -------------------------------------- */
         .name-badge { transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .active-turn .name-badge { background-color: #ca8a04; border-color: #fef08a; color: #fff; box-shadow: 0 0 15px #facc15; transform: scale(1.1); z-index: 40; }
+        .active-turn .name-badge { 
+            background-color: #0a1128; border-color: #d4af37; color: #fff; 
+            box-shadow: 0 0 20px 5px rgba(212, 175, 55, 0.8); 
+            transform: scale(1.1); z-index: 40; 
+        }
+
+        /* FAB Pass */
+        .fab-pass {
+            position: absolute; bottom: 20%; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%); color: white;
+            padding: 12px 32px; border-radius: 50px; font-weight: bold; font-size: 1.25rem;
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.8); border: 2px solid #fca5a5;
+            z-index: 80; cursor: pointer; animation: float-fab 2s infinite ease-in-out;
+        }
+        @keyframes float-fab {
+            0%, 100% { transform: translate(-50%, 0) scale(1); }
+            50% { transform: translate(-50%, -10px) scale(1.05); }
+        }
+        .fab-pass:active { transform: translate(-50%, 0) scale(0.95); }
+
+        /* Timer Bar */
+        .timer-container {
+            width: 100%; max-width: 100px; height: 6px; background-color: rgba(255,255,255,0.1);
+            border-radius: 3px; margin-top: 6px; overflow: hidden; display: none;
+            border: 1px solid #1e293b;
+        }
+        .active-turn .timer-container { display: block; }
+        .timer-fill { height: 100%; width: 100%; transition: width 1s linear, background-color 0.5s ease; background-color: #10b981; }
 
         /* Board Styling */
-        #board-container { -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%); mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%); scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
-        #board-container::-webkit-scrollbar { display: none; }
-        #board { margin: auto; padding: 0 20px; }
+        #board-container { 
+            scrollbar-width: auto; 
+            -ms-overflow-style: auto; 
+            scroll-behavior: smooth; 
+            overflow-x: auto !important; 
+            overflow-y: hidden;
+            pointer-events: auto !important;
+            z-index: 30;
+            -webkit-overflow-scrolling: touch;
+        }
+        #board-container::-webkit-scrollbar { height: 6px; display: block !important; }
+        #board-container::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.5); border-radius: 3px; }
+        #board-container::-webkit-scrollbar-track { background: rgba(10, 17, 40, 0.3); }
+        #board { 
+            margin: auto; 
+            padding: 0 40px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-width: max-content; 
+        }
         .board-balak { margin: 0 2px; } 
 
-        .modal-overlay { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); }
+        .modal-overlay { background: rgba(10, 17, 40, 0.9); backdrop-filter: blur(8px); }
     </style>
 
     <script type="module">
@@ -125,91 +237,91 @@
 <body class="h-screen w-screen overflow-hidden flex flex-col relative">
 
     <!-- BGM & Sound Toggle -->
-    <button id="bgm-toggle" onclick="Utils.toggleBGM(true)" class="absolute top-4 right-4 z-[70] bg-slate-800/80 text-white p-2 md:p-3 rounded-full border border-slate-600 shadow-lg flex items-center justify-center text-sm md:text-base hover:scale-110 transition">
+    <button id="bgm-toggle" onclick="Utils.toggleBGM(true)" class="absolute top-4 right-4 z-[70] bg-slate-800/80 text-white p-2 md:p-3 rounded-full border border-[#d4af37] shadow-lg flex items-center justify-center text-sm md:text-base hover:scale-110 transition cursor-pointer active:scale-95">
         🔇
     </button>
     <audio id="bgm" loop preload="auto">
-        <source src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Kevin_MacLeod_-_Lobby_Time.mp3" type="audio/mpeg">
-        <source src="https://upload.wikimedia.org/wikipedia/commons/b/b5/Bossa_Nova_background_music.ogg" type="audio/ogg">
+        <source src="https://cdn.jsdelivr.net/gh/himalayasingh/music-player-1@master/music/2.mp3" type="audio/mpeg">
+        <source src="https://cdn.jsdelivr.net/gh/himalayasingh/music-player-1@master/music/3.mp3" type="audio/mpeg">
     </audio>
 
     <!-- UI LAYER -->
     <div id="ui-layer" class="absolute inset-0 z-50 flex items-center justify-center pointer-events-none">
         
         <!-- Main Menu -->
-        <div id="menu-screen" class="bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700 w-11/12 max-w-md pointer-events-auto transition-transform duration-300">
-            <h1 class="text-4xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-2 tracking-wider">GAPLEH<br>MODERN</h1>
-            <p class="text-center text-slate-400 text-sm mb-8">Poin 100 Kalah. Poin Terkecil Menang!</p>
+        <div id="menu-screen" class="bg-slate-900/90 p-8 rounded-2xl shadow-[0_0_40px_rgba(212,175,55,0.2)] border border-[#d4af37] w-11/12 max-w-md pointer-events-auto transition-transform duration-300">
+            <h1 class="text-4xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-500 mb-2 tracking-wider drop-shadow-md">GAPLEH<br>VIRTUAL</h1>
+            <p class="text-center text-slate-300 text-sm mb-8">Luxury Jakarta Night</p>
             
             <div class="space-y-4">
-                <button onclick="GameUI.showOfflineSetup()" class="w-full py-4 bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-500 hover:to-emerald-600 text-white rounded-xl font-bold text-lg shadow-lg transform transition hover:scale-105 active:scale-95">Main Offline (vs Bot)</button>
+                <button onclick="GameUI.showOfflineSetup()" class="w-full py-4 bg-gradient-to-r from-emerald-700 to-green-800 hover:from-emerald-600 hover:to-green-700 text-white rounded-xl font-bold text-lg shadow-[0_4px_15px_rgba(16,185,129,0.4)] border border-emerald-500 transform transition hover:scale-105 active:scale-95">Main Offline (vs Bot)</button>
                 <div class="relative flex py-2 items-center">
                     <div class="flex-grow border-t border-slate-600"></div><span class="flex-shrink-0 mx-4 text-slate-400 text-sm">MULTIPLAYER</span><div class="flex-grow border-t border-slate-600"></div>
                 </div>
-                <button onclick="GameUI.showMultiplayerSetup()" class="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white rounded-xl font-bold text-lg shadow-lg transform transition hover:scale-105 active:scale-95">Main Online</button>
+                <button onclick="GameUI.showMultiplayerSetup()" class="w-full py-4 bg-gradient-to-r from-blue-800 to-indigo-900 hover:from-blue-700 hover:to-indigo-800 text-white rounded-xl font-bold text-lg shadow-[0_4px_15px_rgba(59,130,246,0.4)] border border-blue-500 transform transition hover:scale-105 active:scale-95">Main Online</button>
             </div>
         </div>
 
         <!-- Offline Setup -->
-        <div id="offline-setup" class="hidden bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700 w-11/12 max-w-md pointer-events-auto">
-            <h2 class="text-2xl font-bold text-white mb-6">Pengaturan Offline</h2>
+        <div id="offline-setup" class="hidden bg-slate-900/90 p-8 rounded-2xl shadow-[0_0_40px_rgba(212,175,55,0.2)] border border-[#d4af37] w-11/12 max-w-md pointer-events-auto">
+            <h2 class="text-2xl font-bold text-yellow-500 mb-6 text-center">Pengaturan Offline</h2>
             <div class="mb-6">
-                <label class="block text-slate-400 text-sm font-bold mb-2">Tingkat Kesulitan Bot</label>
-                <select id="bot-difficulty" class="w-full bg-slate-700 text-white border border-slate-600 rounded-lg py-3 px-4 outline-none focus:border-green-500">
+                <label class="block text-slate-300 text-sm font-bold mb-2">Tingkat Kesulitan Bot</label>
+                <select id="bot-difficulty" class="w-full bg-slate-800 text-white border border-slate-600 rounded-lg py-3 px-4 outline-none focus:border-yellow-500">
                     <option value="easy">Mudah (Random)</option>
                     <option value="medium" selected>Sedang (Pintar)</option>
-                    <option value="hard">Sulit (Ahli Blokir)</option>
+                    <option value="hard">Sulit (Ahli Blokir & Balak)</option>
                 </select>
             </div>
             <div class="flex gap-4">
-                <button onclick="GameUI.showMainMenu()" class="flex-1 py-3 bg-slate-600 hover:bg-slate-500 text-white rounded-xl font-bold transition">Kembali</button>
-                <button onclick="App.startOfflineGame()" class="flex-1 py-3 bg-green-500 hover:bg-green-400 text-white rounded-xl font-bold transition shadow-lg shadow-green-500/30">Mulai</button>
+                <button onclick="GameUI.showMainMenu()" class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold transition border border-slate-500">Kembali</button>
+                <button onclick="App.startOfflineGame()" class="flex-1 py-3 bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-400 hover:to-yellow-500 text-slate-900 rounded-xl font-bold transition shadow-lg shadow-yellow-500/30">Mulai</button>
             </div>
         </div>
 
         <!-- Multiplayer Setup & Lobby -->
-        <div id="multiplayer-setup" class="hidden bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700 w-11/12 max-w-md pointer-events-auto">
-            <h2 class="text-2xl font-bold text-white mb-6">Room Online</h2>
-            <div id="multiplayer-auth-status" class="text-yellow-400 text-sm mb-4">Menghubungkan ke server Firebase...</div>
+        <div id="multiplayer-setup" class="hidden bg-slate-900/90 p-8 rounded-2xl shadow-[0_0_40px_rgba(212,175,55,0.2)] border border-[#d4af37] w-11/12 max-w-md pointer-events-auto">
+            <h2 class="text-2xl font-bold text-yellow-500 mb-6 text-center">Room Online</h2>
+            <div id="multiplayer-auth-status" class="text-yellow-400 text-sm mb-4 text-center">Menghubungkan ke server Firebase...</div>
             <div id="multiplayer-controls" class="hidden space-y-4">
-                <input type="text" id="player-name" placeholder="Nama Kamu" class="w-full bg-slate-700 text-white border border-slate-600 rounded-lg py-3 px-4 outline-none focus:border-blue-500" value="Player">
-                <button onclick="App.createRoom()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition shadow-lg">Buat Room Baru</button>
+                <input type="text" id="player-name" placeholder="Nama Kamu" class="w-full bg-slate-800 text-white border border-slate-600 rounded-lg py-3 px-4 outline-none focus:border-yellow-500" value="Player">
+                <button onclick="App.createRoom()" class="w-full py-3 bg-yellow-600 hover:bg-yellow-500 text-slate-900 rounded-xl font-bold transition shadow-lg">Buat Room Baru</button>
                 <div class="flex gap-2">
-                    <input type="text" id="room-code-input" placeholder="Kode (4 Huruf)" class="w-2/3 bg-slate-700 text-white border border-slate-600 rounded-lg py-3 px-4 outline-none text-center uppercase" maxlength="4">
+                    <input type="text" id="room-code-input" placeholder="Kode (4 Huruf)" class="w-2/3 bg-slate-800 text-white border border-slate-600 rounded-lg py-3 px-4 outline-none text-center uppercase" maxlength="4">
                     <button onclick="App.joinRoom()" class="w-1/3 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold transition">Join</button>
                 </div>
             </div>
-            <div class="mt-6"><button onclick="GameUI.showMainMenu()" class="w-full py-3 bg-slate-600 hover:bg-slate-500 text-white rounded-xl font-bold transition">Kembali</button></div>
+            <div class="mt-6"><button onclick="GameUI.showMainMenu()" class="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold transition border border-slate-500">Kembali</button></div>
         </div>
 
         <!-- Room Lobby -->
-        <div id="room-lobby" class="hidden bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700 w-11/12 max-w-md pointer-events-auto">
+        <div id="room-lobby" class="hidden bg-slate-900/90 p-8 rounded-2xl shadow-[0_0_40px_rgba(212,175,55,0.2)] border border-[#d4af37] w-11/12 max-w-md pointer-events-auto">
             <div class="flex justify-between items-center mb-6">
-                <h2 class="text-2xl font-bold text-white">Lobby</h2>
-                <div class="bg-slate-900 px-4 py-2 rounded-lg border border-slate-700 text-xl font-mono text-green-400 tracking-widest font-bold" id="lobby-room-code">----</div>
+                <h2 class="text-2xl font-bold text-yellow-500">Lobby</h2>
+                <div class="bg-slate-800 px-4 py-2 rounded-lg border border-yellow-500 text-xl font-mono text-yellow-400 tracking-widest font-bold" id="lobby-room-code">----</div>
             </div>
             <div class="space-y-2 mb-6" id="lobby-players"></div>
             <div id="host-controls" class="hidden space-y-3 mt-4 border-t border-slate-700 pt-4">
-                <button onclick="App.addBotToRoom()" class="w-full py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition text-sm">Tambahkan Bot</button>
-                <button onclick="App.startGameOnline()" class="w-full py-3 bg-green-500 hover:bg-green-400 text-white rounded-xl font-bold transition shadow-lg">Mulai Game</button>
+                <button onclick="App.addBotToRoom()" class="w-full py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition text-sm border border-slate-500">Tambahkan Bot</button>
+                <button onclick="App.startGameOnline()" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-500 hover:to-green-600 text-white rounded-xl font-bold transition shadow-lg">Mulai Game</button>
             </div>
-            <div class="mt-4"><button onclick="App.leaveRoom()" class="w-full py-3 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold transition">Keluar Room</button></div>
+            <div class="mt-4"><button onclick="App.leaveRoom()" class="w-full py-3 bg-red-800 hover:bg-red-700 text-white rounded-xl font-bold transition border border-red-500">Keluar Room</button></div>
         </div>
 
         <!-- Game Over / Result -->
         <div id="result-screen" class="hidden modal-overlay absolute inset-0 flex items-center justify-center pointer-events-auto z-[60]">
-            <div class="bg-slate-800 p-6 md:p-8 rounded-2xl shadow-[0_0_50px_rgba(0,255,0,0.2)] border border-slate-700 w-11/12 max-w-md text-center transform scale-95 transition-transform duration-300" id="result-box">
-                <h2 id="result-title" class="text-3xl md:text-4xl font-bold text-white mb-2">RONDE SELESAI</h2>
+            <div class="bg-slate-900 p-6 md:p-8 rounded-2xl shadow-[0_0_60px_rgba(212,175,55,0.3)] border-2 border-[#d4af37] w-11/12 max-w-md text-center transform scale-95 transition-transform duration-300" id="result-box">
+                <h2 id="result-title" class="text-3xl md:text-4xl font-bold text-yellow-500 mb-2 drop-shadow-md">RONDE SELESAI</h2>
                 <p id="result-desc" class="text-slate-300 text-md md:text-lg mb-6 whitespace-pre-line">Pemenang Ronde...</p>
                 
-                <div class="bg-slate-900 p-4 rounded-xl text-sm md:text-base mb-6 border border-slate-700">
-                    <div class="flex justify-between text-slate-400 font-bold border-b border-slate-700 pb-2 mb-2"><span>Pemain</span><span>Poin Pinalti</span></div>
+                <div class="bg-slate-800 p-4 rounded-xl text-sm md:text-base mb-6 border border-slate-600">
+                    <div class="flex justify-between text-yellow-500 font-bold border-b border-slate-600 pb-2 mb-2"><span>Pemain</span><span>Poin Pinalti</span></div>
                     <div id="result-scores" class="space-y-2 max-h-48 overflow-y-auto"></div>
                 </div>
 
                 <div id="result-actions" class="flex gap-4">
-                    <button id="btn-next-round" onclick="App.nextRound()" class="w-full py-3 md:py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-bold md:text-lg shadow-lg hover:scale-105 transition">Lanjut Ronde Berikut</button>
-                    <button id="btn-leave-game" onclick="App.leaveGame()" class="hidden w-full py-3 md:py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold md:text-lg shadow-lg hover:scale-105 transition">Kembali ke Menu</button>
+                    <button id="btn-next-round" onclick="App.nextRound()" class="w-full py-3 md:py-4 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-xl font-bold md:text-lg shadow-lg hover:scale-105 transition border border-blue-400">Lanjut Ronde Berikut</button>
+                    <button id="btn-leave-game" onclick="App.leaveGame()" class="hidden w-full py-3 md:py-4 bg-gradient-to-r from-yellow-600 to-yellow-700 text-slate-900 rounded-xl font-bold md:text-lg shadow-lg hover:scale-105 transition border border-yellow-400">Kembali ke Menu</button>
                 </div>
             </div>
         </div>
@@ -217,66 +329,90 @@
         <!-- Overlay Action Kiri/Kanan -->
         <div id="side-selector" class="hidden modal-overlay absolute inset-0 flex items-center justify-center gap-4 md:gap-8 pointer-events-auto z-[60]">
             <div class="text-center">
-                <p class="text-white text-lg md:text-xl font-bold mb-6">Pilih Sisi Menyambung</p>
+                <p class="text-yellow-400 text-lg md:text-xl font-bold mb-6 drop-shadow-md">Pilih Sisi Menyambung</p>
                 <div class="flex gap-4 md:gap-8">
-                    <button id="btn-play-left" class="w-24 h-24 md:w-32 md:h-32 bg-blue-600 hover:bg-blue-500 rounded-2xl shadow-lg border-4 border-blue-400 text-white font-bold text-xl md:text-2xl flex flex-col items-center justify-center transition hover:scale-110"><span class="text-2xl md:text-4xl mb-1 md:mb-2">👈</span> KIRI</button>
-                    <button id="btn-play-right" class="w-24 h-24 md:w-32 md:h-32 bg-red-600 hover:bg-red-500 rounded-2xl shadow-lg border-4 border-red-400 text-white font-bold text-xl md:text-2xl flex flex-col items-center justify-center transition hover:scale-110">KANAN <span class="text-2xl md:text-4xl mt-1 md:mt-2">👉</span></button>
+                    <button id="btn-play-left" class="w-24 h-24 md:w-32 md:h-32 bg-slate-800 hover:bg-slate-700 rounded-2xl shadow-[0_0_20px_rgba(59,130,246,0.5)] border-4 border-blue-500 text-white font-bold text-xl md:text-2xl flex flex-col items-center justify-center transition hover:scale-110"><span class="text-2xl md:text-4xl mb-1 md:mb-2">👈</span> KIRI</button>
+                    <button id="btn-play-right" class="w-24 h-24 md:w-32 md:h-32 bg-slate-800 hover:bg-slate-700 rounded-2xl shadow-[0_0_20px_rgba(239,68,68,0.5)] border-4 border-red-500 text-white font-bold text-xl md:text-2xl flex flex-col items-center justify-center transition hover:scale-110">KANAN <span class="text-2xl md:text-4xl mt-1 md:mt-2">👉</span></button>
                 </div>
-                <button onclick="GameUI.hideSideSelector()" class="mt-8 px-6 py-2 bg-slate-600 text-white rounded-full">Batal</button>
+                <button onclick="GameUI.hideSideSelector()" class="mt-8 px-8 py-3 bg-slate-700 text-white font-bold rounded-full border border-slate-500 hover:bg-slate-600 transition">Batal</button>
             </div>
         </div>
 
-        <div id="toast" class="absolute top-10 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-4 md:px-6 py-2 md:py-3 rounded-full shadow-lg border border-slate-700 opacity-0 transition-opacity duration-300 pointer-events-none text-sm md:text-base z-[100]">Notification</div>
+        <div id="toast" class="absolute top-10 left-1/2 transform -translate-x-1/2 bg-slate-800 text-yellow-400 px-6 py-3 rounded-full shadow-[0_0_15px_rgba(212,175,55,0.4)] border border-[#d4af37] opacity-0 transition-opacity duration-300 pointer-events-none text-sm md:text-base z-[100] font-bold">Notification</div>
     </div>
 
     <!-- GAMEPLAY LAYER -->
     <div id="game-layer" class="table-container w-full h-full p-2 md:p-6 flex items-center justify-center hidden">
         <div class="domino-table w-full h-full max-w-5xl max-h-[90vh] md:max-h-[800px] relative flex items-center justify-center">
             
-            <div class="absolute top-3 left-3 md:top-4 md:left-4 bg-black/60 px-3 py-1 rounded-lg text-white font-mono text-[10px] md:text-sm border border-slate-600 z-40 flex flex-col gap-1">
-                <div><span id="info-mode" class="text-green-400">Offline</span> <span id="info-room-wrap" class="hidden">| <span id="info-room"></span></span></div>
-                <div class="text-yellow-400" id="info-round">Ronde: 1</div>
+            <div class="absolute top-3 left-3 md:top-4 md:left-4 bg-slate-900/80 px-3 py-1 rounded-lg text-white font-mono text-[10px] md:text-sm border border-[#d4af37] z-40 flex flex-col gap-1 shadow-lg">
+                <div><span id="info-mode" class="text-emerald-400">Offline</span> <span id="info-room-wrap" class="hidden">| <span id="info-room"></span></span></div>
+                <div class="text-yellow-400 font-bold" id="info-round">Ronde: 1</div>
             </div>
 
-            <!-- INFO AKSI TERAKHIR (Log Move) -->
-            <div class="absolute top-3 md:top-4 left-1/2 transform -translate-x-1/2 bg-slate-800/90 px-4 py-1 rounded-full border border-slate-600 z-40 text-[10px] md:text-xs text-white flex items-center gap-2 shadow-lg transition-all hidden" id="action-log-container">
-                <span class="text-blue-400 text-sm">💡</span> <span id="action-log-msg" class="font-semibold tracking-wide">Game dimulai...</span>
+            <!-- INFO AKSI TERAKHIR (Log Move) - Adjusted position to prevent covering Top Player badge -->
+            <div class="absolute top-24 md:top-28 left-1/2 transform -translate-x-1/2 bg-slate-900/90 px-6 py-2 rounded-full border border-[#d4af37] z-40 text-[10px] md:text-xs text-white flex items-center gap-2 shadow-[0_0_15px_rgba(212,175,55,0.3)] transition-all hidden animate-float" id="action-log-container">
+                <span class="text-yellow-400 text-sm">💡</span> <span id="action-log-msg" class="font-bold tracking-wide text-yellow-100">Game dimulai...</span>
             </div>
 
             <div class="absolute top-[35%] inset-x-0 flex justify-center pointer-events-none z-30 px-4">
-                <div id="center-message" class="text-lg md:text-2xl font-bold text-white/90 text-center drop-shadow-lg transition-opacity duration-300">
+                <div id="center-message" class="text-lg md:text-2xl font-bold text-yellow-400 text-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] transition-opacity duration-300 bg-slate-900/60 px-6 py-2 rounded-full border border-yellow-600/50">
                     Mempersiapkan Game...
                 </div>
             </div>
 
-            <div id="board-container" class="absolute inset-y-0 left-[75px] right-[75px] md:left-[110px] md:right-[110px] flex items-center overflow-x-auto z-10">
-                <div id="board" class="flex items-center justify-center gap-[1px] md:gap-[2px] transition-transform duration-500 relative"></div>
+            <!-- Board Container left & right offsets adjusted on mobile to guarantee card margins -->
+            <div id="board-container" class="absolute inset-y-0 left-[95px] right-[95px] md:left-[130px] md:right-[130px] flex items-center overflow-x-auto z-10">
+                <div id="board" class="flex items-center justify-center gap-[1px] md:gap-[2px] relative"></div>
             </div>
 
             <!-- PLAYERS -->
             <div id="player-2" class="absolute top-4 md:top-6 left-1/2 transform -translate-x-1/2 flex flex-col items-center z-20">
-                <div class="name-badge px-3 py-1 mb-1 rounded bg-slate-800 text-white text-[10px] md:text-xs font-bold border border-slate-600" id="name-2">Player Atas</div>
+                <div class="flex flex-col items-center mb-2">
+                    <div class="name-badge px-3 py-1 rounded-full bg-slate-800 text-white text-[10px] md:text-xs font-bold border border-slate-600 flex items-center gap-2" id="name-2-wrap">
+                        <div id="avatar-2" class="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center text-[10px] border border-white/30">P2</div>
+                        <span id="name-2">Player Atas</span>
+                    </div>
+                    <div class="timer-container"><div class="timer-fill" id="timer-fill-2"></div></div>
+                </div>
                 <div class="hand-container hand-top" id="hand-2"></div>
             </div>
+            
             <div id="player-1" class="absolute left-2 md:left-4 top-1/2 transform -translate-y-1/2 flex flex-col items-center z-20">
-                <div class="name-badge px-2 py-1 mb-2 rounded bg-slate-800 text-white text-[10px] md:text-xs font-bold border border-slate-600" id="name-1">Player Kiri</div>
+                <div class="flex flex-col items-center mb-3">
+                    <div class="name-badge px-3 py-1 rounded-full bg-slate-800 text-white text-[10px] md:text-xs font-bold border border-slate-600 flex items-center gap-2" id="name-1-wrap">
+                        <div id="avatar-1" class="w-5 h-5 rounded-full bg-green-600 flex items-center justify-center text-[10px] border border-white/30">P1</div>
+                        <span id="name-1">Player Kiri</span>
+                    </div>
+                    <div class="timer-container"><div class="timer-fill" id="timer-fill-1"></div></div>
+                </div>
                 <div class="hand-container hand-left" id="hand-1"></div>
             </div>
+            
             <div id="player-3" class="absolute right-2 md:right-4 top-1/2 transform -translate-y-1/2 flex flex-col items-center z-20">
-                <div class="name-badge px-2 py-1 mb-2 rounded bg-slate-800 text-white text-[10px] md:text-xs font-bold border border-slate-600" id="name-3">Player Kanan</div>
+                <div class="flex flex-col items-center mb-3">
+                    <div class="name-badge px-3 py-1 rounded-full bg-slate-800 text-white text-[10px] md:text-xs font-bold border border-slate-600 flex items-center gap-2" id="name-3-wrap">
+                        <div id="avatar-3" class="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center text-[10px] border border-white/30">P3</div>
+                        <span id="name-3">Player Kanan</span>
+                    </div>
+                    <div class="timer-container"><div class="timer-fill" id="timer-fill-3"></div></div>
+                </div>
                 <div class="hand-container hand-right" id="hand-3"></div>
             </div>
             
-            <!-- FIX BUG UI: Z-Index ditinggikan dan sedikit dinaikkan posisinya agar tidak terhalang batas layar HP -->
             <div id="player-0" class="absolute bottom-6 md:bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center z-[50] w-full max-w-sm px-2 pointer-events-auto">
-                <div class="hand-container hand-bottom mb-2" id="hand-0"></div>
-                <div class="name-badge bg-slate-800 px-6 py-2 rounded-lg text-white text-xs md:text-sm font-bold shadow-[0_5px_15px_rgba(0,0,0,0.5)] border border-slate-600 flex items-center justify-between gap-4">
-                    <span id="name-0">Kamu</span>
-                    <span id="pass-btn-container" class="hidden">
-                        <button onclick="App.playPass()" class="bg-red-600 hover:bg-red-500 text-white px-4 py-1.5 rounded text-[10px] md:text-xs font-bold shadow-lg shadow-red-500/50 animate-bounce cursor-pointer pointer-events-auto">LEWAT (PASS)</button>
-                    </span>
+                <div class="hand-container hand-bottom mb-3" id="hand-0"></div>
+                <div class="flex flex-col items-center w-full max-w-[150px]">
+                    <div class="name-badge w-full bg-[#0a1128] px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold shadow-[0_5px_15px_rgba(0,0,0,0.5)] border border-[#d4af37] flex items-center justify-center gap-2" id="name-0-wrap">
+                        <div id="avatar-0" class="w-6 h-6 rounded-full bg-yellow-600 flex items-center justify-center text-[10px] border border-white/30 text-slate-900">ME</div>
+                        <span id="name-0">Kamu</span>
+                    </div>
+                    <div class="timer-container"><div class="timer-fill" id="timer-fill-0"></div></div>
                 </div>
             </div>
+
+            <!-- Floating Action Button PASS -->
+            <button id="fab-pass" onclick="App.playPass()" class="fab-pass hidden">LEWAT (PASS)</button>
 
         </div>
     </div>
@@ -284,6 +420,15 @@
     <!-- LOGIC SCRIPT -->
     <script>
         const Utils = {
+            escapeHtml: (unsafe) => {
+                if(!unsafe) return '';
+                return unsafe.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            },
+            getInitials: (name) => {
+                const words = name.trim().split(' ');
+                if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+                return name.substring(0, 2).toUpperCase();
+            },
             generateDeck: () => {
                 let deck = [];
                 for (let i = 0; i <= 6; i++) {
@@ -302,33 +447,82 @@
             },
             generateId: () => Math.random().toString(36).substr(2, 9),
             generateRoomCode: () => Math.random().toString(36).substr(2, 4).toUpperCase(),
+            
+            // Audio System Singleton Fix
+            audioCtx: null,
+            initAudio: () => {
+                if (!Utils.audioCtx) {
+                    try { const AudioContext = window.AudioContext || window.webkitAudioContext; Utils.audioCtx = new AudioContext(); } catch(e) {}
+                }
+                if (Utils.audioCtx && Utils.audioCtx.state === 'suspended') Utils.audioCtx.resume();
+            },
             playTakSound: () => {
+                Utils.initAudio(); if(!Utils.audioCtx) return;
                 try {
-                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                    const osc = ctx.createOscillator(); const gain = ctx.createGain();
-                    osc.connect(gain); gain.connect(ctx.destination);
-                    osc.type = 'square'; osc.frequency.setValueAtTime(600, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.05);
-                    gain.gain.setValueAtTime(1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-                    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.05);
+                    const osc = Utils.audioCtx.createOscillator(); const gain = Utils.audioCtx.createGain();
+                    osc.connect(gain); gain.connect(Utils.audioCtx.destination);
+                    osc.type = 'square'; osc.frequency.setValueAtTime(600, Utils.audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(100, Utils.audioCtx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(1, Utils.audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, Utils.audioCtx.currentTime + 0.05);
+                    osc.start(Utils.audioCtx.currentTime); osc.stop(Utils.audioCtx.currentTime + 0.05);
+                } catch(e) {}
+            },
+            playPassSound: () => {
+                Utils.initAudio(); if(!Utils.audioCtx) return;
+                try {
+                    const gain = Utils.audioCtx.createGain(); gain.connect(Utils.audioCtx.destination);
+                    gain.gain.setValueAtTime(0.3, Utils.audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, Utils.audioCtx.currentTime + 0.3);
+                    [293.66, 349.23, 440.00].forEach((freq, i) => {
+                        const osc = Utils.audioCtx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = freq;
+                        osc.connect(gain); osc.start(Utils.audioCtx.currentTime + (i*0.05)); osc.stop(Utils.audioCtx.currentTime + 0.3 + (i*0.05));
+                    });
+                } catch(e) {}
+            },
+            playWinSound: () => {
+                Utils.initAudio(); if(!Utils.audioCtx) return;
+                try {
+                    const gain = Utils.audioCtx.createGain(); gain.connect(Utils.audioCtx.destination);
+                    gain.gain.setValueAtTime(0.5, Utils.audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, Utils.audioCtx.currentTime + 1.0);
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const osc = Utils.audioCtx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+                        osc.connect(gain); osc.start(Utils.audioCtx.currentTime + (i*0.1)); osc.stop(Utils.audioCtx.currentTime + 1.0);
+                    });
                 } catch(e) {}
             },
             bgmPlaying: false,
-            toggleBGM: (isManual = false) => {
+            playBGM: () => {
+                Utils.initAudio();
                 const bgm = document.getElementById('bgm');
-                const btn = document.getElementById('bgm-toggle');
-                if(Utils.bgmPlaying) {
-                    bgm.pause(); Utils.bgmPlaying = false; btn.textContent = '🔇';
-                } else {
-                    bgm.play().then(() => { 
-                        Utils.bgmPlaying = true; btn.textContent = '🔊'; 
+                if (bgm && !Utils.bgmPlaying) {
+                    bgm.play().then(() => {
+                        Utils.bgmPlaying = true;
+                        document.getElementById('bgm-toggle').textContent = '🔊';
                     }).catch(e => {
-                        console.log("Autoplay di-block browser", e);
-                        if(!isManual) { GameUI.showToast("Tekan ikon 🔇 di pojok kanan untuk musik."); }
+                        console.log("BGM play blocked or failed:", e);
                     });
                 }
             },
-            playBGM: () => { if(!Utils.bgmPlaying) Utils.toggleBGM(false); }
+            toggleBGM: (isManual = false) => {
+                Utils.initAudio();
+                const bgm = document.getElementById('bgm');
+                const btn = document.getElementById('bgm-toggle');
+                if (!bgm) return;
+                if (Utils.bgmPlaying) {
+                    bgm.pause();
+                    Utils.bgmPlaying = false;
+                    btn.textContent = '🔇';
+                } else {
+                    bgm.play().then(() => {
+                        Utils.bgmPlaying = true;
+                        btn.textContent = '🔊';
+                    }).catch(e => {
+                        console.log("BGM play failed:", e);
+                        if (isManual) {
+                            GameUI.showToast("Gagal memuat musik dari server");
+                        }
+                    });
+                }
+            }
         };
 
         const Renderer = {
@@ -362,22 +556,58 @@
             renderBoard: (boardState, lastAddedSide) => {
                 const boardEl = document.getElementById('board');
                 boardEl.innerHTML = '';
-                boardState.forEach((tileData) => {
+                
+                boardState.forEach((tileData, index) => {
                     let renderTile = { left: tileData.tile.left, right: tileData.tile.right };
                     if (tileData.orientation === 'flipped') renderTile = { left: tileData.tile.right, right: tileData.tile.left };
                     
                     const isBalak = renderTile.left === renderTile.right;
                     const el = Renderer.createDominoElement(renderTile, false, !isBalak, false);
-                    
                     if(isBalak) el.classList.add('board-balak');
+
+                    // Highlight last played tile and apply Scale Pop ("Banting Kartu")
+                    const isFirstEl = index === 0 && lastAddedSide === 'left';
+                    const isLastEl = index === boardState.length - 1 && lastAddedSide === 'right';
+                    if (App.engine.status === 'playing' && boardState.length > 1 && (isFirstEl || isLastEl)) {
+                        el.classList.add('last-played-tile', 'scale-pop-anim');
+                        
+                        // Flying Tile Animation with landing impact bounce
+                        if (App.animatingTile && App.animatingTile.tile.left === tileData.tile.left && App.animatingTile.tile.right === tileData.tile.right) {
+                            const handContainer = document.getElementById(`player-${App.animatingTile.playerUiPos}`);
+                            if (handContainer && el.animate) {
+                                // Tunggu elemen di DOM
+                                requestAnimationFrame(() => {
+                                    const elRect = el.getBoundingClientRect();
+                                    const handRect = handContainer.getBoundingClientRect();
+                                    const deltaX = handRect.left + handRect.width/2 - (elRect.left + elRect.width/2);
+                                    const deltaY = handRect.top + handRect.height/2 - (elRect.top + elRect.height/2);
+                                    
+                                    el.animate([
+                                        { transform: `translate(${deltaX}px, ${deltaY}px) scale(0.5) rotate(180deg)`, opacity: 0 },
+                                        { transform: 'translate(0, 0) scale(1.3) rotate(0deg)', opacity: 1, offset: 0.8 },
+                                        { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1 }
+                                    ], { duration: 500, easing: 'ease-out' });
+                                });
+                            }
+                            App.animatingTile = null;
+                        }
+                    }
                     boardEl.appendChild(el);
                 });
                 
+                // Reset transform/scale to keep original card size
+                boardEl.style.transform = 'none';
+
                 setTimeout(() => {
                     const container = document.getElementById('board-container');
-                    if(lastAddedSide === 'left') container.scrollTo({ left: 0, behavior: 'smooth' });
-                    else container.scrollTo({ left: container.scrollWidth, behavior: 'smooth' });
-                }, 50);
+                    if (container) {
+                        if(lastAddedSide === 'left') {
+                            container.scrollTo({ left: 0, behavior: 'smooth' });
+                        } else {
+                            container.scrollTo({ left: container.scrollWidth, behavior: 'smooth' });
+                        }
+                    }
+                }, 100);
             },
             renderHands: (players, localPlayerId, currentTurnIdx, validMoves = [], engineStatus = 'playing', isDealingPhase = false) => {
                 players.forEach((p, idx) => {
@@ -388,10 +618,12 @@
 
                     const handEl = document.getElementById(`hand-${uiPos}`);
                     const nameEl = document.getElementById(`name-${uiPos}`);
+                    const avatarEl = document.getElementById(`avatar-${uiPos}`);
                     const playerContainer = document.getElementById(`player-${uiPos}`);
                     
                     handEl.innerHTML = '';
-                    nameEl.innerText = p.name + (p.isBot ? " 🤖" : "");
+                    nameEl.innerHTML = Utils.escapeHtml(p.name) + (p.isBot ? " 🤖" : "");
+                    avatarEl.innerText = Utils.getInitials(p.name);
 
                     if (currentTurnIdx === idx && engineStatus === 'playing' && !isDealingPhase) {
                         playerContainer.classList.add('active-turn');
@@ -432,6 +664,8 @@
                 document.getElementById('multiplayer-setup').classList.add('hidden'); document.getElementById('room-lobby').classList.add('hidden');
                 document.getElementById('game-layer').classList.add('hidden'); document.getElementById('ui-layer').classList.remove('hidden');
                 document.getElementById('result-screen').classList.add('hidden'); document.getElementById('side-selector').classList.add('hidden');
+                document.getElementById('fab-pass').classList.add('hidden');
+                clearInterval(App.turnTimer);
             },
             showOfflineSetup: () => { document.getElementById('menu-screen').classList.add('hidden'); document.getElementById('offline-setup').classList.remove('hidden'); },
             showMultiplayerSetup: () => { document.getElementById('menu-screen').classList.add('hidden'); document.getElementById('multiplayer-setup').classList.remove('hidden'); FirebaseManager.initAuth(); },
@@ -442,9 +676,9 @@
             },
             updateLobbyPlayers: (players) => {
                 document.getElementById('lobby-players').innerHTML = players.map(p => `
-                    <div class="bg-slate-700 p-2 md:p-3 rounded-lg flex justify-between items-center text-sm md:text-base">
-                        <span class="text-white font-bold">${p.name} ${p.isBot ? '🤖' : ''}</span>
-                        <span class="text-xs ${p.connected ? 'text-green-400' : 'text-red-400'}">${p.connected ? 'Ready' : 'Wait'}</span>
+                    <div class="bg-slate-800 p-2 md:p-3 rounded-lg flex justify-between items-center text-sm md:text-base border border-slate-600">
+                        <span class="text-white font-bold">${Utils.escapeHtml(p.name)} ${p.isBot ? '🤖' : ''}</span>
+                        <span class="text-xs ${p.connected ? 'text-emerald-400' : 'text-red-400'}">${p.connected ? 'Ready' : 'Wait'}</span>
                     </div>`).join('');
             },
             showGame: (mode, roomCode, roundNum) => {
@@ -453,7 +687,7 @@
                 document.getElementById('room-lobby').classList.add('hidden'); document.getElementById('result-screen').classList.add('hidden');
                 document.getElementById('game-layer').classList.remove('hidden'); document.getElementById('info-mode').innerText = mode;
                 document.getElementById('info-round').innerText = "Ronde: " + roundNum;
-                if(roomCode) { document.getElementById('info-room-wrap').classList.remove('hidden'); document.getElementById('info-room').innerText = roomCode; } 
+                if(roomCode) { document.getElementById('info-room-wrap').classList.remove('hidden'); document.getElementById('info-room').innerText = Utils.escapeHtml(roomCode); } 
                 else { document.getElementById('info-room-wrap').classList.add('hidden'); }
             },
             showCenterMessage: (msg, duration = 2000, isThinking = false) => {
@@ -466,12 +700,32 @@
                 const container = document.getElementById('action-log-container');
                 const msgEl = document.getElementById('action-log-msg');
                 if(!msg) { container.classList.add('hidden'); return; }
-                container.classList.remove('hidden'); msgEl.innerText = msg;
+                container.classList.remove('hidden'); msgEl.innerHTML = Utils.escapeHtml(msg);
                 msgEl.classList.remove('text-pop'); void msgEl.offsetWidth; msgEl.classList.add('text-pop');
             },
             showToast: (msg) => {
                 const el = document.getElementById('toast'); el.innerText = msg; el.style.opacity = 1;
                 setTimeout(() => el.style.opacity = 0, 3000);
+            },
+            showPassAnim: (playerUiPos) => {
+                const playerContainer = document.getElementById(`player-${playerUiPos}`);
+                if (!playerContainer) return;
+                const animEl = document.createElement('div');
+                animEl.className = 'pass-anim';
+                animEl.innerText = "PASS";
+                playerContainer.appendChild(animEl);
+                setTimeout(() => animEl.remove(), 1000);
+            },
+            showConfetti: () => {
+                for(let i=0; i<60; i++) {
+                     let div = document.createElement('div'); div.className = 'confetti';
+                     div.style.left = Math.random() * 100 + 'vw';
+                     div.style.backgroundColor = ['#d4af37', '#10b981', '#0ea5e9', '#ef4444'][Math.floor(Math.random()*4)];
+                     div.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                     div.style.animationDelay = Math.random() * 0.5 + 's';
+                     document.body.appendChild(div);
+                     setTimeout(() => div.remove(), 4000);
+                }
             },
             showSideSelector: (onLeft, onRight) => {
                 document.getElementById('side-selector').classList.remove('hidden');
@@ -482,7 +736,9 @@
             showResult: (engine) => {
                 document.getElementById('ui-layer').classList.remove('pointer-events-none');
                 document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('fab-pass').classList.add('hidden');
                 GameUI.showActionLog(''); 
+                clearInterval(App.turnTimer);
                 
                 const isMatchOver = engine.matchStatus === 'finished';
                 document.getElementById('result-title').innerText = isMatchOver ? "MATCH SELESAI" : `RONDE ${engine.round} SELESAI`;
@@ -490,6 +746,8 @@
 
                 if (isMatchOver) {
                     document.getElementById('btn-next-round').classList.add('hidden'); document.getElementById('btn-leave-game').classList.remove('hidden');
+                    GameUI.showConfetti();
+                    Utils.playWinSound();
                 } else {
                     document.getElementById('btn-next-round').classList.remove('hidden');
                     if(App.mode === 'online' && !App.isHost) {
@@ -499,18 +757,16 @@
                     document.getElementById('btn-leave-game').classList.add('hidden');
                 }
                 
-                // FIX SISTEM POIN: Mengurutkan dari poin terkecil (Peringkat 1) ke poin terbesar (Kalah)
                 let sortedPlayers = [...engine.players].sort((a,b) => engine.matchScores[a.id] - engine.matchScores[b.id]);
                 
                 document.getElementById('result-scores').innerHTML = sortedPlayers.map(p => {
                     const roundPips = p.hand.reduce((sum, t) => sum + t.left + t.right, 0);
-                    // Tandai pemain yang poinnya besar (mendekati 100)
                     const isDanger = engine.matchScores[p.id] >= 75;
-                    const colorClass = isDanger ? 'text-red-400' : 'text-yellow-400';
+                    const colorClass = isDanger ? 'text-red-400' : 'text-emerald-400';
                     
                     return `<div class="flex justify-between text-white border-b border-slate-700 py-2">
                         <div>
-                            <span class="font-bold">${p.name}</span>
+                            <span class="font-bold">${Utils.escapeHtml(p.name)}</span>
                             <span class="text-xs text-slate-400 block">Sisa ${roundPips} titik (${p.hand.length} krt)</span>
                         </div>
                         <span class="font-bold ${colorClass} text-lg">${engine.matchScores[p.id]} Poin</span>
@@ -600,7 +856,7 @@
                 const playerIdx = this.players.findIndex(p => p.id === playerId);
                 if (playerIdx !== this.turn) return false;
                 this.consecutivePasses++;
-                this.lastActionMsg = `${this.players[playerIdx].name} LEWAT (Pass)`;
+                this.lastActionMsg = `${this.players[playerIdx].name} LEWAT`;
 
                 if (this.consecutivePasses >= 4) this.handleBlockGame();
                 else this.nextTurn();
@@ -609,18 +865,14 @@
 
             nextTurn() { this.turn = (this.turn + 1) % 4; }
 
-            // FIX SISTEM POIN (PINALTI / MINUS)
             calculateRoundScore(winnersArray) {
-                // Yang kalah ditambah poinnya sejumlah sisa titik kartunya
                 this.players.forEach(p => {
                     if (!winnersArray.includes(p.id)) {
                         let penaltyPips = p.hand.reduce((sum, t) => sum + t.left + t.right, 0);
                         this.matchScores[p.id] += penaltyPips;
                     }
-                    // Yang menang (ada di winnersArray) ditambah 0 poin
                 });
 
-                // Cek apakah ada yang menyentuh batas 100 poin (Mati / Kalah)
                 let isGameOver = false;
                 Object.values(this.matchScores).forEach(score => {
                     if (score >= this.targetScore) isGameOver = true;
@@ -628,8 +880,6 @@
 
                 if (isGameOver) {
                     this.matchStatus = 'finished';
-                    
-                    // Cari pemenang sejati (Poin paling kecil)
                     let lowestScore = 9999;
                     let overallWinner = "";
                     
@@ -640,7 +890,7 @@
                         }
                     });
 
-                    this.winnerMsg += `\n\n🏆 MATCH SELESAI! 🏆\nAda pemain yang menyentuh 100 poin.\n${overallWinner} Menang dengan Poin Pinalti terkecil (${lowestScore} Poin)!`;
+                    this.winnerMsg += `\n\n🏆 MATCH SELESAI! 🏆\n${overallWinner} Menang dengan Poin Terkecil (${lowestScore} Poin)!`;
                 }
             }
 
@@ -649,7 +899,7 @@
                     this.status = 'finished'; const winner = this.players[playerIdx];
                     this.lastWinnerId = winner.id; 
                     this.calculateRoundScore([winner.id]);
-                    this.winnerMsg = `${winner.name} Menang Ronde Ini! (Lawan ditambah poin)`;
+                    this.winnerMsg = `${winner.name} Menang Ronde Ini!`;
                 }
             }
 
@@ -663,7 +913,7 @@
                 });
                 this.lastWinnerId = winnerIds[0]; 
                 this.calculateRoundScore(winnerIds);
-                this.winnerMsg = `Game Buntu!\n${winnerNames.join(' & ')} Menang (Sisa ${minPips} titik). Lawan ditambah poin.`;
+                this.winnerMsg = `Game Buntu!\n${winnerNames.join(' & ')} Menang (Sisa ${minPips} titik).`;
             }
         }
 
@@ -685,12 +935,28 @@
                     validMoves.sort((a, b) => (b.tile.left + b.tile.right) - (a.tile.left + a.tile.right));
                     selectedMove = validMoves[0];
                 } else {
-                    validMoves.sort((a, b) => {
-                        let scoreA = (a.tile.left + a.tile.right) + (a.tile.isDouble ? 50 : 0);
-                        let scoreB = (b.tile.left + b.tile.right) + (b.tile.isDouble ? 50 : 0);
-                        return scoreB - scoreA;
-                    });
-                    selectedMove = validMoves[0];
+                    // HARD Level: Prioritaskan Balak, atau nilai tertinggi.
+                    const balakMoves = validMoves.filter(m => m.tile.isDouble);
+                    if (balakMoves.length > 0) {
+                        balakMoves.sort((a, b) => (b.tile.left + b.tile.right) - (a.tile.left + a.tile.right));
+                        selectedMove = balakMoves[0];
+                    } else {
+                        // Coba blokir (membuat kedua ujung sama)
+                        let blockingMoves = validMoves.filter(m => {
+                            if (engine.board.length === 0) return false;
+                            const newLeft = m.sides.includes('left') ? (m.tile.left === engine.leftEnd ? m.tile.right : m.tile.left) : engine.leftEnd;
+                            const newRight = m.sides.includes('right') ? (m.tile.left === engine.rightEnd ? m.tile.right : m.tile.left) : engine.rightEnd;
+                            return newLeft === newRight;
+                        });
+                        
+                        if(blockingMoves.length > 0) {
+                            blockingMoves.sort((a, b) => (b.tile.left + b.tile.right) - (a.tile.left + a.tile.right));
+                            selectedMove = blockingMoves[0];
+                        } else {
+                            validMoves.sort((a, b) => (b.tile.left + b.tile.right) - (a.tile.left + a.tile.right));
+                            selectedMove = validMoves[0];
+                        }
+                    }
                 }
 
                 const side = selectedMove.sides[Math.floor(Math.random() * selectedMove.sides.length)];
@@ -707,7 +973,7 @@
                 document.getElementById('multiplayer-controls').classList.add('hidden');
                 
                 try {
-                    // CONFIG FIREBASE MILIK MAS BUDI
+                    // PASTE CONFIG FIREBASE KAMU DI SINI
                     const config = {
                         apiKey: "AIzaSyCDBSModt6wk08uoipBWmGVTBxFB9iEexA",
                         authDomain: "gapleh-online.firebaseapp.com",
@@ -737,7 +1003,6 @@
                     GameUI.showMainMenu(); 
                 }
             },
-            getAppId: () => 'gapleh-online-v1', // Bebas
             getRoomRef: (roomId) => window.FirebaseAPI.doc(FirebaseManager.db, 'rooms', roomId),
             createRoom: async (playerName) => {
                 const roomId = Utils.generateRoomCode(); const roomRef = FirebaseManager.getRoomRef(roomId);
@@ -762,10 +1027,10 @@
             mode: 'offline', localPlayerId: null, roomId: null, isHost: false,
             engine: new GameEngine(), botDifficulty: 'medium',
             isDealingPhase: false, lastRenderedRound: 0,
+            animatingTile: null, turnTimer: null, timeLeft: 30, TIMER_DURATION: 30,
 
-            // --- FLOW OFFLINE ---
             startOfflineGame: () => {
-                Utils.playBGM(); // Putar musik
+                Utils.initAudio(); Utils.playBGM();
                 App.mode = 'offline'; App.localPlayerId = 'user_1';
                 App.botDifficulty = document.getElementById('bot-difficulty').value;
                 const players = [ { id: 'user_1', name: 'Kamu', isBot: false }, { id: 'bot_1', name: 'Bot Kanan', isBot: true }, { id: 'bot_2', name: 'Bot Atas', isBot: true }, { id: 'bot_3', name: 'Bot Kiri', isBot: true } ];
@@ -785,6 +1050,7 @@
             startDealingAnimation: () => {
                 App.isDealingPhase = true;
                 App.lastRenderedRound = App.engine.round;
+                clearInterval(App.turnTimer);
                 GameUI.showActionLog(''); 
                 GameUI.showCenterMessage("Membagikan Kartu...", 0);
                 App.renderSync(); 
@@ -796,12 +1062,11 @@
                 }, 3200);
             },
 
-            // --- FLOW ONLINE ---
             createRoom: async () => {
                 const name = document.getElementById('player-name').value || "Player";
                 try {
                     const roomId = await FirebaseManager.createRoom(name);
-                    Utils.playBGM();
+                    Utils.initAudio(); Utils.playBGM();
                     App.mode = 'online'; App.roomId = roomId; App.localPlayerId = FirebaseManager.user.uid; App.isHost = true;
                     GameUI.showLobby(roomId, true); FirebaseManager.listenRoom(roomId, App.onRoomStateUpdate);
                 } catch(e) { GameUI.showToast(e.message); }
@@ -810,8 +1075,8 @@
                 const name = document.getElementById('player-name').value || "Player"; const code = document.getElementById('room-code-input').value.toUpperCase();
                 if(code.length !== 4) return GameUI.showToast("Kode 4 huruf!");
                 try {
-                    await FirebaseManager.joinRoom(code, name);
-                    Utils.playBGM();
+                    const data = await FirebaseManager.joinRoom(code, name);
+                    Utils.initAudio(); Utils.playBGM();
                     App.mode = 'online'; App.roomId = code; App.localPlayerId = FirebaseManager.user.uid; App.isHost = false;
                     GameUI.showLobby(code, false); FirebaseManager.listenRoom(code, App.onRoomStateUpdate);
                 } catch(e) { GameUI.showToast(e.message); }
@@ -855,15 +1120,59 @@
                 }
             },
 
-            // --- GAME PLAY MECHANICS ---
+            startTurnTimer: () => {
+                clearInterval(App.turnTimer);
+                App.timeLeft = App.TIMER_DURATION;
+                App.updateTimerUI();
+                
+                if (App.engine.status !== 'playing' || App.isDealingPhase) return;
+                
+                App.turnTimer = setInterval(() => {
+                    App.timeLeft--;
+                    App.updateTimerUI();
+                    if (App.timeLeft <= 0) {
+                        clearInterval(App.turnTimer);
+                        const currentPlayer = App.engine.players[App.engine.turn];
+                        if (currentPlayer.id === App.localPlayerId) {
+                            App.playPass();
+                        } else if (currentPlayer.isBot && (App.mode === 'offline' || App.isHost)) {
+                            App.playPass(currentPlayer.id);
+                        }
+                    }
+                }, 1000);
+            },
+            
+            updateTimerUI: () => {
+                App.engine.players.forEach((p, idx) => {
+                    let localIdx = App.engine.players.findIndex(pl => pl.id === App.localPlayerId);
+                    if(localIdx === -1) localIdx = 0; 
+                    let uiPos = (idx - localIdx + 4) % 4;
+                    
+                    const timerFill = document.getElementById(`timer-fill-${uiPos}`);
+                    if (timerFill) {
+                        if (App.engine.turn === idx) {
+                            const pct = (App.timeLeft / App.TIMER_DURATION) * 100;
+                            timerFill.style.width = `${pct}%`;
+                            if (App.timeLeft > 15) timerFill.style.backgroundColor = '#10b981'; 
+                            else if (App.timeLeft > 5) timerFill.style.backgroundColor = '#eab308'; 
+                            else timerFill.style.backgroundColor = '#ef4444';
+                        } else {
+                            timerFill.style.width = '100%';
+                            timerFill.style.backgroundColor = '#10b981';
+                        }
+                    }
+                });
+            },
+
             renderSync: () => {
                 let validMoves = [];
                 const currentTurnPlayer = App.engine.players[App.engine.turn];
+                const fabPass = document.getElementById('fab-pass');
                 
                 if (App.isDealingPhase) {
                     Renderer.renderHands(App.engine.players, App.localPlayerId, -1, [], App.engine.status, true);
                     Renderer.renderBoard(App.engine.board, App.engine.lastAddedSide);
-                    document.getElementById('pass-btn-container').classList.add('hidden');
+                    fabPass.classList.add('hidden');
                     return;
                 }
 
@@ -873,21 +1182,19 @@
 
                 if (currentTurnPlayer.id === App.localPlayerId && App.engine.status === 'playing') {
                     validMoves = App.engine.getValidMoves(currentTurnPlayer.hand);
-                    const passBtn = document.getElementById('pass-btn-container');
-                    
                     if (validMoves.length === 0) {
-                        passBtn.classList.remove('hidden');
+                        fabPass.classList.remove('hidden');
                         GameUI.showCenterMessage("Kamu tidak punya kartu yang pas.", 0);
                     } else {
-                        passBtn.classList.add('hidden');
+                        fabPass.classList.add('hidden');
                         if(App.engine.board.length === 0 && App.engine.round === 1) GameUI.showCenterMessage("Wajib keluarkan Balak Kosong (0-0)!", 3000);
                         else if (App.engine.board.length === 0 && App.engine.round > 1) GameUI.showCenterMessage("Pemenang bebas mulai kartu apa saja!", 3000);
                         else GameUI.showCenterMessage("Giliran Kamu!", 1500);
                     }
                 } else {
-                    document.getElementById('pass-btn-container').classList.add('hidden');
+                    fabPass.classList.add('hidden');
                     if(App.engine.status === 'playing') {
-                        GameUI.showCenterMessage(`Menunggu ${currentTurnPlayer.name} berpikir... 🤔`, 0, true);
+                        GameUI.showCenterMessage(`Menunggu ${Utils.escapeHtml(currentTurnPlayer.name)} berpikir... 🤔`, 0, true);
                     }
                 }
 
@@ -902,6 +1209,7 @@
 
             processTurn: () => {
                 if (App.engine.status !== 'playing' || App.isDealingPhase) return;
+                App.startTurnTimer();
                 const currentPlayer = App.engine.players[App.engine.turn];
                 if (currentPlayer.isBot) {
                     if (App.mode === 'offline' || App.isHost) BotAI.makeMove(App.engine, App.botDifficulty);
@@ -910,6 +1218,7 @@
 
             handleTileClick: (tile, moveInfo) => {
                 if (App.isDealingPhase) return;
+                Utils.initAudio();
                 if (moveInfo.sides.length === 2 && moveInfo.sides[0] !== moveInfo.sides[1]) {
                     if (App.engine.leftEnd === App.engine.rightEnd) App.playTile(App.localPlayerId, tile, 'left');
                     else GameUI.showSideSelector(() => App.playTile(App.localPlayerId, tile, 'left'), () => App.playTile(App.localPlayerId, tile, 'right'));
@@ -918,12 +1227,31 @@
 
             playTile: (playerId, tile, side) => {
                 GameUI.hideSideSelector();
+                
+                // Track for flying animation
+                let playerIdx = App.engine.players.findIndex(p => p.id === playerId);
+                let localIdx = App.engine.players.findIndex(pl => pl.id === App.localPlayerId);
+                if(localIdx === -1) localIdx = 0; 
+                let uiPos = (playerIdx - localIdx + 4) % 4;
+                App.animatingTile = { tile, playerUiPos: uiPos };
+
                 if (App.engine.playMove(playerId, tile, side)) { Utils.playTakSound(); App.afterMove(); }
             },
 
             playPass: (botId = null) => {
                 const playerId = botId || App.localPlayerId;
-                if(App.engine.playPass(playerId)) { App.afterMove(); }
+                Utils.initAudio();
+                
+                let playerIdx = App.engine.players.findIndex(p => p.id === playerId);
+                let localIdx = App.engine.players.findIndex(pl => pl.id === App.localPlayerId);
+                if(localIdx === -1) localIdx = 0; 
+                let uiPos = (playerIdx - localIdx + 4) % 4;
+                
+                if(App.engine.playPass(playerId)) { 
+                    Utils.playPassSound(); 
+                    GameUI.showPassAnim(uiPos);
+                    App.afterMove(); 
+                }
             },
 
             afterMove: () => {
