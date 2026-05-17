@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -263,4 +262,651 @@
             </div>
             <div id="player-3" class="absolute right-2 md:right-4 top-1/2 transform -translate-y-1/2 flex flex-col items-center z-20">
                 <div class="name-badge px-2 py-1 mb-2 rounded bg-slate-800 text-white text-[10px] md:text-xs font-bold border border-slate-600" id="name-3">Player Kanan</div>
-                <div class="hand-container han
+                <div class="hand-container hand-right" id="hand-3"></div>
+            </div>
+            <div id="player-0" class="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex flex-col items-center z-30 w-full max-w-sm px-2">
+                <div class="hand-container hand-bottom mb-2" id="hand-0"></div>
+                <div class="name-badge bg-slate-800 px-6 py-2 rounded-lg text-white text-xs md:text-sm font-bold shadow-[0_5px_15px_rgba(0,0,0,0.5)] border border-slate-600 flex items-center justify-between gap-4">
+                    <span id="name-0">Kamu</span>
+                    <span id="pass-btn-container" class="hidden">
+                        <button onclick="App.playPass()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1 rounded text-[10px] md:text-xs font-bold shadow-lg shadow-red-500/50 animate-bounce">LEWAT (PASS)</button>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        const Utils = {
+            generateDeck: () => {
+                let deck = [];
+                for (let i = 0; i <= 6; i++) {
+                    for (let j = i; j <= 6; j++) deck.push({ left: i, right: j, isDouble: i === j });
+                }
+                return deck;
+            },
+            shuffle: (array) => {
+                let currentIndex = array.length, randomIndex;
+                while (currentIndex != 0) {
+                    randomIndex = Math.floor(Math.random() * currentIndex);
+                    currentIndex--;
+                    [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+                }
+                return array;
+            },
+            generateId: () => Math.random().toString(36).substr(2, 9),
+            generateRoomCode: () => Math.random().toString(36).substr(2, 4).toUpperCase(),
+            playTakSound: () => {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.type = 'square'; osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+                    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.05);
+                } catch(e) {}
+            },
+            bgmPlaying: false,
+            toggleBGM: (isManual = false) => {
+                const bgm = document.getElementById('bgm');
+                const btn = document.getElementById('bgm-toggle');
+                if(Utils.bgmPlaying) {
+                    bgm.pause(); Utils.bgmPlaying = false; btn.textContent = '🔇';
+                } else {
+                    bgm.play().then(() => { 
+                        Utils.bgmPlaying = true; btn.textContent = '🔊'; 
+                    }).catch(e => {
+                        console.log("Autoplay di-block browser", e);
+                        if(!isManual) { GameUI.showToast("Tekan ikon 🔇 di pojok kanan untuk musik."); }
+                    });
+                }
+            },
+            playBGM: () => { if(!Utils.bgmPlaying) Utils.toggleBGM(false); }
+        };
+
+        const Renderer = {
+            createPipGrid: (num) => {
+                const grid = document.createElement('div'); grid.className = 'domino-half';
+                if(num === 0) return grid;
+                const addPip = (c) => { let p = document.createElement('div'); p.className = `pip ${c}`; grid.appendChild(p); }
+                if (num === 1) { addPip('pip-center'); }
+                else if (num === 2) { addPip('pip-top-right'); addPip('pip-bottom-left'); }
+                else if (num === 3) { addPip('pip-top-right'); addPip('pip-center'); addPip('pip-bottom-left'); }
+                else if (num === 4) { addPip('pip-top-left'); addPip('pip-top-right'); addPip('pip-bottom-left'); addPip('pip-bottom-right'); }
+                else if (num === 5) { addPip('pip-top-left'); addPip('pip-top-right'); addPip('pip-center'); addPip('pip-bottom-left'); addPip('pip-bottom-right'); }
+                else if (num === 6) { addPip('pip-top-left'); addPip('pip-middle-left'); addPip('pip-bottom-left'); addPip('pip-top-right'); addPip('pip-middle-right'); addPip('pip-bottom-right'); }
+                return grid;
+            },
+            createDominoElement: (tile, isHidden = false, isHorizontal = false, isBotHand = false) => {
+                const el = document.createElement('div');
+                let classNames = ['domino-tile'];
+                if (isHidden) classNames.push('hidden-tile');
+                if (isHorizontal) classNames.push('horizontal');
+                if (isBotHand) classNames.push('bot-tile');
+                el.className = classNames.join(' ');
+                
+                if (!isHidden) {
+                    el.appendChild(Renderer.createPipGrid(tile.left));
+                    const div = document.createElement('div'); div.className = 'domino-divider';
+                    el.appendChild(div); el.appendChild(Renderer.createPipGrid(tile.right));
+                }
+                return el;
+            },
+            renderBoard: (boardState, lastAddedSide) => {
+                const boardEl = document.getElementById('board');
+                boardEl.innerHTML = '';
+                boardState.forEach((tileData) => {
+                    let renderTile = { left: tileData.tile.left, right: tileData.tile.right };
+                    if (tileData.orientation === 'flipped') renderTile = { left: tileData.tile.right, right: tileData.tile.left };
+                    
+                    const isBalak = renderTile.left === renderTile.right;
+                    const el = Renderer.createDominoElement(renderTile, false, !isBalak, false);
+                    
+                    if(isBalak) el.classList.add('board-balak');
+                    boardEl.appendChild(el);
+                });
+                
+                setTimeout(() => {
+                    const container = document.getElementById('board-container');
+                    if(lastAddedSide === 'left') container.scrollTo({ left: 0, behavior: 'smooth' });
+                    else container.scrollTo({ left: container.scrollWidth, behavior: 'smooth' });
+                }, 50);
+            },
+            renderHands: (players, localPlayerId, currentTurnIdx, validMoves = [], engineStatus = 'playing', isDealingPhase = false) => {
+                players.forEach((p, idx) => {
+                    let uiPos = 0; 
+                    let localIdx = players.findIndex(pl => pl.id === localPlayerId);
+                    if(localIdx === -1) localIdx = 0; 
+                    uiPos = (idx - localIdx + 4) % 4;
+
+                    const handEl = document.getElementById(`hand-${uiPos}`);
+                    const nameEl = document.getElementById(`name-${uiPos}`);
+                    const playerContainer = document.getElementById(`player-${uiPos}`);
+                    
+                    handEl.innerHTML = '';
+                    nameEl.innerText = p.name + (p.isBot ? " 🤖" : "");
+
+                    if (currentTurnIdx === idx && engineStatus === 'playing' && !isDealingPhase) {
+                        playerContainer.classList.add('active-turn');
+                    } else {
+                        playerContainer.classList.remove('active-turn');
+                    }
+
+                    const isLocal = (uiPos === 0);
+
+                    p.hand.forEach((tile, tileIdx) => {
+                        const isHidden = !isLocal && engineStatus !== 'finished';
+                        const el = Renderer.createDominoElement(tile, isHidden, false, !isLocal);
+                        
+                        if (isDealingPhase) {
+                            el.classList.add('deal-anim');
+                            let dealOrder = (tileIdx * 4) + idx;
+                            el.style.animationDelay = `${dealOrder * 0.08}s`; 
+                        }
+
+                        if (isLocal && engineStatus === 'playing' && currentTurnIdx === idx && !isDealingPhase) {
+                            const moveInfo = validMoves.find(m => m.tile.left === tile.left && m.tile.right === tile.right);
+                            if (moveInfo) {
+                                el.classList.add('playable');
+                                el.onclick = () => App.handleTileClick(tile, moveInfo);
+                            } else {
+                                el.classList.add('unplayable');
+                            }
+                        }
+                        handEl.appendChild(el);
+                    });
+                });
+            }
+        };
+
+        const GameUI = {
+            showMainMenu: () => {
+                document.getElementById('menu-screen').classList.remove('hidden'); document.getElementById('offline-setup').classList.add('hidden');
+                document.getElementById('multiplayer-setup').classList.add('hidden'); document.getElementById('room-lobby').classList.add('hidden');
+                document.getElementById('game-layer').classList.add('hidden'); document.getElementById('ui-layer').classList.remove('hidden');
+                document.getElementById('result-screen').classList.add('hidden'); 
+                document.getElementById('side-selector').classList.add('hidden');
+            },
+            showOfflineSetup: () => { document.getElementById('menu-screen').classList.add('hidden'); document.getElementById('offline-setup').classList.remove('hidden'); },
+            showMultiplayerSetup: () => { document.getElementById('menu-screen').classList.add('hidden'); document.getElementById('multiplayer-setup').classList.remove('hidden'); FirebaseManager.initAuth(); },
+            showLobby: (roomCode, isHost) => {
+                document.getElementById('multiplayer-setup').classList.add('hidden'); document.getElementById('room-lobby').classList.remove('hidden');
+                document.getElementById('lobby-room-code').innerText = roomCode;
+                document.getElementById('host-controls').classList.toggle('hidden', !isHost);
+            },
+            updateLobbyPlayers: (players) => {
+                document.getElementById('lobby-players').innerHTML = players.map(p => `
+                    <div class="bg-slate-700 p-2 md:p-3 rounded-lg flex justify-between items-center text-sm md:text-base">
+                        <span class="text-white font-bold">${p.name} ${p.isBot ? '🤖' : ''}</span>
+                        <span class="text-xs ${p.connected ? 'text-green-400' : 'text-red-400'}">${p.connected ? 'Ready' : 'Wait'}</span>
+                    </div>`).join('');
+            },
+            showGame: (mode, roomCode, roundNum) => {
+                document.getElementById('ui-layer').classList.add('pointer-events-none'); document.getElementById('menu-screen').classList.add('hidden');
+                document.getElementById('offline-setup').classList.add('hidden'); document.getElementById('multiplayer-setup').classList.add('hidden');
+                document.getElementById('room-lobby').classList.add('hidden'); document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('game-layer').classList.remove('hidden'); document.getElementById('info-mode').innerText = mode;
+                document.getElementById('info-round').innerText = "Ronde: " + roundNum;
+                if(roomCode) { document.getElementById('info-room-wrap').classList.remove('hidden'); document.getElementById('info-room').innerText = roomCode; } 
+                else { document.getElementById('info-room-wrap').classList.add('hidden'); }
+            },
+            showCenterMessage: (msg, duration = 2000, isThinking = false) => {
+                const el = document.getElementById('center-message');
+                el.innerText = msg; el.style.opacity = 1;
+                if (isThinking) el.classList.add('thinking-text'); else el.classList.remove('thinking-text');
+                if(duration > 0) setTimeout(() => { el.style.opacity = 0; el.classList.remove('thinking-text'); }, duration);
+            },
+            showActionLog: (msg) => {
+                const container = document.getElementById('action-log-container');
+                const msgEl = document.getElementById('action-log-msg');
+                if(!msg) { container.classList.add('hidden'); return; }
+                container.classList.remove('hidden'); msgEl.innerText = msg;
+                msgEl.classList.remove('text-pop'); void msgEl.offsetWidth; msgEl.classList.add('text-pop');
+            },
+            showToast: (msg) => {
+                const el = document.getElementById('toast'); el.innerText = msg; el.style.opacity = 1;
+                setTimeout(() => el.style.opacity = 0, 3000);
+            },
+            showSideSelector: (onLeft, onRight) => {
+                document.getElementById('side-selector').classList.remove('hidden');
+                document.getElementById('btn-play-left').onclick = () => { GameUI.hideSideSelector(); onLeft(); };
+                document.getElementById('btn-play-right').onclick = () => { GameUI.hideSideSelector(); onRight(); };
+            },
+            hideSideSelector: () => document.getElementById('side-selector').classList.add('hidden'),
+            showResult: (engine) => {
+                document.getElementById('ui-layer').classList.remove('pointer-events-none');
+                document.getElementById('result-screen').classList.remove('hidden');
+                GameUI.showActionLog(''); 
+                
+                const isMatchOver = engine.matchStatus === 'finished';
+                document.getElementById('result-title').innerText = isMatchOver ? "MATCH SELESAI" : `RONDE ${engine.round} SELESAI`;
+                document.getElementById('result-desc').innerText = engine.winnerMsg;
+
+                if (isMatchOver) {
+                    document.getElementById('btn-next-round').classList.add('hidden'); document.getElementById('btn-leave-game').classList.remove('hidden');
+                } else {
+                    document.getElementById('btn-next-round').classList.remove('hidden');
+                    if(App.mode === 'online' && !App.isHost) {
+                        document.getElementById('btn-next-round').classList.add('hidden');
+                        document.getElementById('result-desc').innerText += "\nMenunggu Host memulai ronde baru...";
+                    }
+                    document.getElementById('btn-leave-game').classList.add('hidden');
+                }
+                
+                let sortedPlayers = [...engine.players].sort((a,b) => engine.matchScores[b.id] - engine.matchScores[a.id]);
+                document.getElementById('result-scores').innerHTML = sortedPlayers.map(p => {
+                    const roundPips = p.hand.reduce((sum, t) => sum + t.left + t.right, 0);
+                    return `<div class="flex justify-between text-white border-b border-slate-700 py-2">
+                        <div><span>${p.name}</span><span class="text-xs text-slate-400 block">Sisa ${roundPips} titik (${p.hand.length} krt)</span></div>
+                        <span class="font-bold text-yellow-400 text-lg">${engine.matchScores[p.id]} Poin</span>
+                    </div>`;
+                }).join('');
+            }
+        };
+
+        class GameEngine {
+            constructor() { this.targetScore = 100; this.resetMatch(); }
+            resetMatch() { this.matchScores = {}; this.round = 0; this.lastWinnerId = null; this.matchStatus = 'playing'; this.players = []; }
+            resetRound() { this.status = 'waiting'; this.board = []; this.turn = 0; this.leftEnd = null; this.rightEnd = null; this.consecutivePasses = 0; this.lastActionMsg = ''; this.lastAddedSide = 'right'; }
+
+            setupNewGame(playerList, isNewMatch = false) {
+                if (isNewMatch) {
+                    this.resetMatch(); this.players = playerList;
+                    this.players.forEach(p => this.matchScores[p.id] = 0);
+                }
+                this.round++; this.resetRound();
+                const deck = Utils.shuffle(Utils.generateDeck());
+                this.players.forEach((p, i) => p.hand = deck.slice(i * 7, (i + 1) * 7));
+
+                if (this.round === 1) {
+                    let startIdx = 0;
+                    this.players.forEach((p, idx) => { if (p.hand.find(t => t.left === 0 && t.right === 0)) startIdx = idx; });
+                    this.turn = startIdx;
+                } else {
+                    let startIdx = this.players.findIndex(p => p.id === this.lastWinnerId);
+                    this.turn = startIdx !== -1 ? startIdx : 0;
+                }
+                this.status = 'playing'; this.matchStatus = 'playing';
+            }
+
+            getValidMoves(hand) {
+                if (this.board.length === 0) {
+                    if (this.round === 1) {
+                        const balak0 = hand.find(t => t.left === 0 && t.right === 0);
+                        if (balak0) return [{ tile: balak0, sides: ['first'] }];
+                    }
+                    return hand.map(t => ({ tile: t, sides: ['first'] }));
+                }
+
+                let moves = [];
+                hand.forEach(t => {
+                    let sides = [];
+                    if (t.left === this.leftEnd || t.right === this.leftEnd) sides.push('left');
+                    if (t.left === this.rightEnd || t.right === this.rightEnd) sides.push('right');
+                    if (sides.length > 0) moves.push({ tile: t, sides });
+                });
+                return moves;
+            }
+
+            playMove(playerId, tile, side) {
+                const playerIdx = this.players.findIndex(p => p.id === playerId);
+                if (playerIdx !== this.turn) return false;
+                const player = this.players[playerIdx];
+                const tileIdx = player.hand.findIndex(t => t.left === tile.left && t.right === tile.right);
+                if (tileIdx === -1) return false;
+
+                player.hand.splice(tileIdx, 1);
+                this.consecutivePasses = 0; 
+                this.lastAddedSide = side;
+
+                const tileName = tile.left === tile.right ? `Balak ${tile.left}` : `${tile.left}-${tile.right}`;
+                this.lastActionMsg = `${player.name} buang ${tileName}`;
+
+                if (this.board.length === 0) {
+                    this.board.push({ tile, orientation: 'normal' });
+                    this.leftEnd = tile.left; this.rightEnd = tile.right;
+                } else {
+                    if (side === 'left') {
+                        let orientation = (tile.right === this.leftEnd) ? 'normal' : 'flipped';
+                        this.leftEnd = (orientation === 'normal') ? tile.left : tile.right;
+                        this.board.unshift({ tile, orientation });
+                    } else {
+                        let orientation = (tile.left === this.rightEnd) ? 'normal' : 'flipped';
+                        this.rightEnd = (orientation === 'normal') ? tile.right : tile.left;
+                        this.board.push({ tile, orientation });
+                    }
+                }
+                this.checkWinCondition(playerIdx);
+                if(this.status === 'playing') this.nextTurn();
+                return true;
+            }
+
+            playPass(playerId) {
+                const playerIdx = this.players.findIndex(p => p.id === playerId);
+                if (playerIdx !== this.turn) return false;
+                this.consecutivePasses++;
+                this.lastActionMsg = `${this.players[playerIdx].name} LEWAT (Pass)`;
+
+                if (this.consecutivePasses >= 4) this.handleBlockGame();
+                else this.nextTurn();
+                return true;
+            }
+
+            nextTurn() { this.turn = (this.turn + 1) % 4; }
+
+            calculateRoundScore(winnersArray) {
+                let totalPipsGained = 0;
+                this.players.forEach(p => {
+                    if (!winnersArray.includes(p.id)) totalPipsGained += p.hand.reduce((sum, t) => sum + t.left + t.right, 0);
+                });
+                let pointsEach = Math.floor(totalPipsGained / winnersArray.length);
+                winnersArray.forEach(wid => this.matchScores[wid] += pointsEach);
+
+                let highestScore = 0; let overallWinner = "";
+                Object.keys(this.matchScores).forEach(id => {
+                    if(this.matchScores[id] > highestScore) { highestScore = this.matchScores[id]; overallWinner = this.players.find(p=>p.id===id).name; }
+                });
+
+                if (highestScore >= this.targetScore) {
+                    this.matchStatus = 'finished';
+                    this.winnerMsg += `\n\n🏆 MATCH SELESAI! 🏆\n${overallWinner} Memenangkan Pertandingan dengan ${highestScore} Poin!`;
+                }
+            }
+
+            checkWinCondition(playerIdx) {
+                if (this.players[playerIdx].hand.length === 0) {
+                    this.status = 'finished'; const winner = this.players[playerIdx];
+                    this.lastWinnerId = winner.id; this.calculateRoundScore([winner.id]);
+                    this.winnerMsg = `${winner.name} Menang Ronde Ini! (+${this.matchScores[winner.id]} Poin total)`;
+                }
+            }
+
+            handleBlockGame() {
+                this.status = 'finished';
+                let minPips = 999; let winnerIds = []; let winnerNames = [];
+                this.players.forEach(p => {
+                    let pips = p.hand.reduce((sum, t) => sum + t.left + t.right, 0);
+                    if(pips < minPips) { minPips = pips; winnerIds = [p.id]; winnerNames = [p.name]; } 
+                    else if (pips === minPips) { winnerIds.push(p.id); winnerNames.push(p.name); }
+                });
+                this.lastWinnerId = winnerIds[0]; 
+                this.calculateRoundScore(winnerIds);
+                this.winnerMsg = `Game Buntu!\n${winnerNames.join(' & ')} Menang Ronde Ini (Sisa ${minPips} titik).`;
+            }
+        }
+
+        const BotAI = {
+            makeMove: (engine, difficulty) => {
+                const botPlayer = engine.players[engine.turn];
+                const validMoves = engine.getValidMoves(botPlayer.hand);
+                
+                let thinkTime = 2000 + Math.random() * 1500; 
+
+                if (validMoves.length === 0) {
+                    setTimeout(() => App.playPass(botPlayer.id), thinkTime - 500);
+                    return;
+                }
+
+                let selectedMove;
+                if (difficulty === 'easy') selectedMove = validMoves[Math.floor(Math.random() * validMoves.length)];
+                else if (difficulty === 'medium') {
+                    validMoves.sort((a, b) => (b.tile.left + b.tile.right) - (a.tile.left + a.tile.right));
+                    selectedMove = validMoves[0];
+                } else {
+                    validMoves.sort((a, b) => {
+                        let scoreA = (a.tile.left + a.tile.right) + (a.tile.isDouble ? 50 : 0);
+                        let scoreB = (b.tile.left + b.tile.right) + (b.tile.isDouble ? 50 : 0);
+                        return scoreB - scoreA;
+                    });
+                    selectedMove = validMoves[0];
+                }
+
+                const side = selectedMove.sides[Math.floor(Math.random() * selectedMove.sides.length)];
+                setTimeout(() => App.playTile(botPlayer.id, selectedMove.tile, side), thinkTime);
+            }
+        };
+
+        const FirebaseManager = {
+            app: null, db: null, auth: null, roomUnsubscribe: null, user: null,
+            initAuth: async () => {
+                if(FirebaseManager.user) return;
+                
+                document.getElementById('multiplayer-auth-status').classList.remove('hidden'); 
+                document.getElementById('multiplayer-controls').classList.add('hidden');
+                
+                try {
+                    // CONFIG FIREBASE MILIK ANDA
+                    const config = {
+                        apiKey: "AIzaSyCDBSModt6wkQ8uoipBWmGVTBxF091EexA",
+                        authDomain: "gapleh-online.firebaseapp.com",
+                        projectId: "gapleh-online",
+                        storageBucket: "gapleh-online.firebasestorage.app",
+                        messagingSenderId: "667974780002",
+                        appId: "1:667974780002:web:161a4c4e7680e2d3cab19b"
+                    };
+
+                    FirebaseManager.app = window.FirebaseAPI.initializeApp(config); 
+                    FirebaseManager.auth = window.FirebaseAPI.getAuth(FirebaseManager.app); 
+                    FirebaseManager.db = window.FirebaseAPI.getFirestore(FirebaseManager.app);
+                    
+                    await window.FirebaseAPI.signInAnonymously(FirebaseManager.auth);
+                    
+                    window.FirebaseAPI.onAuthStateChanged(FirebaseManager.auth, (user) => { 
+                        if (user) { 
+                            FirebaseManager.user = user; 
+                            document.getElementById('multiplayer-auth-status').classList.add('hidden'); 
+                            document.getElementById('multiplayer-controls').classList.remove('hidden'); 
+                        } 
+                    });
+                } catch (error) { 
+                    console.error("Firebase Error:", error);
+                    GameUI.showToast("Gagal terhubung ke Server Multiplayer."); 
+                    GameUI.showMainMenu(); 
+                }
+            },
+            getAppId: () => 'gapleh-online-v1', // Bebas
+            getRoomRef: (roomId) => window.FirebaseAPI.doc(FirebaseManager.db, 'rooms', roomId),
+            createRoom: async (playerName) => {
+                const roomId = Utils.generateRoomCode(); const roomRef = FirebaseManager.getRoomRef(roomId);
+                await window.FirebaseAPI.setDoc(roomRef, { id: roomId, hostId: FirebaseManager.user.uid, status: 'waiting', players: [{ id: FirebaseManager.user.uid, name: playerName, isBot: false, connected: true }], engineState: null, lastAction: Date.now() });
+                return roomId;
+            },
+            joinRoom: async (roomId, playerName) => {
+                const roomRef = FirebaseManager.getRoomRef(roomId); const docSnap = await window.FirebaseAPI.getDoc(roomRef);
+                if (!docSnap.exists()) throw new Error("Room tidak ditemukan!");
+                let data = docSnap.data(); if (data.status !== 'waiting') throw new Error("Game sudah dimulai!"); if (data.players.length >= 4) throw new Error("Room penuh!");
+                if(!data.players.find(p => p.id === FirebaseManager.user.uid)) { data.players.push({ id: FirebaseManager.user.uid, name: playerName, isBot: false, connected: true }); await window.FirebaseAPI.setDoc(roomRef, data); }
+                return data;
+            },
+            listenRoom: (roomId, callback) => {
+                if(FirebaseManager.roomUnsubscribe) FirebaseManager.roomUnsubscribe();
+                FirebaseManager.roomUnsubscribe = window.FirebaseAPI.onSnapshot(FirebaseManager.getRoomRef(roomId), (doc) => { if(doc.exists()) callback(doc.data()); else { GameUI.showToast("Room ditutup Host."); App.leaveRoom(); } });
+            },
+            updateGameState: async (roomId, stateUpdate) => { if(FirebaseManager.user) await window.FirebaseAPI.setDoc(FirebaseManager.getRoomRef(roomId), stateUpdate, { merge: true }); }
+        };
+
+        const App = {
+            mode: 'offline', localPlayerId: null, roomId: null, isHost: false,
+            engine: new GameEngine(), botDifficulty: 'medium',
+            isDealingPhase: false, lastRenderedRound: 0,
+
+            // --- FLOW OFFLINE ---
+            startOfflineGame: () => {
+                Utils.playBGM(); // Putar musik
+                App.mode = 'offline'; App.localPlayerId = 'user_1';
+                App.botDifficulty = document.getElementById('bot-difficulty').value;
+                const players = [ { id: 'user_1', name: 'Kamu', isBot: false }, { id: 'bot_1', name: 'Bot Kanan', isBot: true }, { id: 'bot_2', name: 'Bot Atas', isBot: true }, { id: 'bot_3', name: 'Bot Kiri', isBot: true } ];
+                App.engine.setupNewGame(players, true); 
+                GameUI.showGame('Offline', null, App.engine.round);
+                App.startDealingAnimation();
+            },
+            nextRound: () => {
+                App.engine.setupNewGame(App.engine.players, false); 
+                GameUI.showGame(App.mode === 'online' ? 'Online' : 'Offline', App.roomId, App.engine.round);
+                
+                if (App.mode === 'online' && App.isHost) {
+                    FirebaseManager.updateGameState(App.roomId, { engineState: JSON.stringify(App.engine), lastAction: Date.now() });
+                }
+                App.startDealingAnimation();
+            },
+            startDealingAnimation: () => {
+                App.isDealingPhase = true;
+                App.lastRenderedRound = App.engine.round;
+                GameUI.showActionLog(''); 
+                GameUI.showCenterMessage("Membagikan Kartu...", 0);
+                App.renderSync(); 
+                
+                setTimeout(() => {
+                    App.isDealingPhase = false;
+                    App.renderSync(); 
+                    App.processTurn();
+                }, 3200);
+            },
+
+            // --- FLOW ONLINE ---
+            createRoom: async () => {
+                const name = document.getElementById('player-name').value || "Player";
+                try {
+                    const roomId = await FirebaseManager.createRoom(name);
+                    Utils.playBGM();
+                    App.mode = 'online'; App.roomId = roomId; App.localPlayerId = FirebaseManager.user.uid; App.isHost = true;
+                    GameUI.showLobby(roomId, true); FirebaseManager.listenRoom(roomId, App.onRoomStateUpdate);
+                } catch(e) { GameUI.showToast(e.message); }
+            },
+            joinRoom: async () => {
+                const name = document.getElementById('player-name').value || "Player"; const code = document.getElementById('room-code-input').value.toUpperCase();
+                if(code.length !== 4) return GameUI.showToast("Kode 4 huruf!");
+                try {
+                    await FirebaseManager.joinRoom(code, name);
+                    Utils.playBGM();
+                    App.mode = 'online'; App.roomId = code; App.localPlayerId = FirebaseManager.user.uid; App.isHost = false;
+                    GameUI.showLobby(code, false); FirebaseManager.listenRoom(code, App.onRoomStateUpdate);
+                } catch(e) { GameUI.showToast(e.message); }
+            },
+            addBotToRoom: () => {
+                if(!App.isHost) return;
+                window.FirebaseAPI.getDoc(FirebaseManager.getRoomRef(App.roomId)).then(doc => {
+                    let data = doc.data();
+                    if(data.players.length < 4) { data.players.push({ id: 'bot_' + Utils.generateId(), name: 'Bot ' + data.players.length, isBot: true, connected: true }); FirebaseManager.updateGameState(App.roomId, { players: data.players }); } 
+                    else GameUI.showToast("Room Penuh!");
+                });
+            },
+            startGameOnline: () => {
+                if(!App.isHost) return;
+                window.FirebaseAPI.getDoc(FirebaseManager.getRoomRef(App.roomId)).then(doc => {
+                    let data = doc.data();
+                    while(data.players.length < 4) { data.players.push({ id: 'bot_' + Utils.generateId(), name: 'Bot ' + data.players.length, isBot: true, connected: true }); }
+                    App.engine.setupNewGame(data.players, true); 
+                    FirebaseManager.updateGameState(App.roomId, { status: 'playing', players: data.players, engineState: JSON.stringify(App.engine) });
+                });
+            },
+            leaveRoom: () => { if(FirebaseManager.roomUnsubscribe) FirebaseManager.roomUnsubscribe(); App.roomId = null; GameUI.showMainMenu(); },
+            
+            onRoomStateUpdate: (data) => {
+                if(data.status === 'waiting') {
+                    GameUI.updateLobbyPlayers(data.players);
+                    if(data.players[0].id === App.localPlayerId && !App.isHost) { App.isHost = true; GameUI.showToast("Kamu Host Sekarang"); document.getElementById('host-controls').classList.remove('hidden'); }
+                } 
+                else if (data.status === 'playing') {
+                    Object.assign(App.engine, JSON.parse(data.engineState));
+                    
+                    if(document.getElementById('game-layer').classList.contains('hidden')) {
+                        GameUI.showGame('Online', App.roomId, App.engine.round);
+                    }
+                    
+                    if (App.engine.board.length === 0 && App.lastRenderedRound !== App.engine.round) {
+                        App.startDealingAnimation();
+                    } else if (!App.isDealingPhase) {
+                        App.renderSync(); App.processTurn();
+                    }
+                }
+            },
+
+            // --- GAME PLAY MECHANICS ---
+            renderSync: () => {
+                let validMoves = [];
+                const currentTurnPlayer = App.engine.players[App.engine.turn];
+                
+                if (App.isDealingPhase) {
+                    Renderer.renderHands(App.engine.players, App.localPlayerId, -1, [], App.engine.status, true);
+                    Renderer.renderBoard(App.engine.board, App.engine.lastAddedSide);
+                    document.getElementById('pass-btn-container').classList.add('hidden');
+                    return;
+                }
+
+                if (App.engine.lastActionMsg) {
+                    GameUI.showActionLog(App.engine.lastActionMsg);
+                }
+
+                if (currentTurnPlayer.id === App.localPlayerId && App.engine.status === 'playing') {
+                    validMoves = App.engine.getValidMoves(currentTurnPlayer.hand);
+                    const passBtn = document.getElementById('pass-btn-container');
+                    
+                    if (validMoves.length === 0) {
+                        passBtn.classList.remove('hidden');
+                        GameUI.showCenterMessage("Kamu tidak punya kartu yang pas.", 0);
+                    } else {
+                        passBtn.classList.add('hidden');
+                        if(App.engine.board.length === 0 && App.engine.round === 1) GameUI.showCenterMessage("Wajib keluarkan Balak Kosong (0-0)!", 3000);
+                        else if (App.engine.board.length === 0 && App.engine.round > 1) GameUI.showCenterMessage("Pemenang bebas mulai kartu apa saja!", 3000);
+                        else GameUI.showCenterMessage("Giliran Kamu!", 1500);
+                    }
+                } else {
+                    document.getElementById('pass-btn-container').classList.add('hidden');
+                    if(App.engine.status === 'playing') {
+                        GameUI.showCenterMessage(`Menunggu ${currentTurnPlayer.name} berpikir... 🤔`, 0, true);
+                    }
+                }
+
+                Renderer.renderHands(App.engine.players, App.localPlayerId, App.engine.turn, validMoves, App.engine.status, false);
+                Renderer.renderBoard(App.engine.board, App.engine.lastAddedSide);
+
+                if (App.engine.status === 'finished') {
+                    GameUI.showCenterMessage("");
+                    setTimeout(() => GameUI.showResult(App.engine), 1500);
+                }
+            },
+
+            processTurn: () => {
+                if (App.engine.status !== 'playing' || App.isDealingPhase) return;
+                const currentPlayer = App.engine.players[App.engine.turn];
+                if (currentPlayer.isBot) {
+                    if (App.mode === 'offline' || App.isHost) BotAI.makeMove(App.engine, App.botDifficulty);
+                }
+            },
+
+            handleTileClick: (tile, moveInfo) => {
+                if (App.isDealingPhase) return;
+                if (moveInfo.sides.length === 2 && moveInfo.sides[0] !== moveInfo.sides[1]) {
+                    if (App.engine.leftEnd === App.engine.rightEnd) App.playTile(App.localPlayerId, tile, 'left');
+                    else GameUI.showSideSelector(() => App.playTile(App.localPlayerId, tile, 'left'), () => App.playTile(App.localPlayerId, tile, 'right'));
+                } else App.playTile(App.localPlayerId, tile, moveInfo.sides[0]);
+            },
+
+            playTile: (playerId, tile, side) => {
+                GameUI.hideSideSelector();
+                if (App.engine.playMove(playerId, tile, side)) { Utils.playTakSound(); App.afterMove(); }
+            },
+
+            playPass: (botId = null) => {
+                const playerId = botId || App.localPlayerId;
+                if(App.engine.playPass(playerId)) { App.afterMove(); }
+            },
+
+            afterMove: () => {
+                if (App.mode === 'online' && (App.isHost || !App.engine.players[App.engine.turn].isBot)) {
+                    FirebaseManager.updateGameState(App.roomId, { engineState: JSON.stringify(App.engine), lastAction: Date.now() });
+                } else if (App.mode === 'offline') {
+                    App.renderSync(); App.processTurn();
+                }
+            },
+            leaveGame: () => { if (App.mode === 'online') App.leaveRoom(); else GameUI.showMainMenu(); }
+        };
+
+        window.onload = () => GameUI.showMainMenu();
+    </script>
+</body>
+</html>
